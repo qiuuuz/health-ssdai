@@ -3,12 +3,12 @@ name = "ssdai"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.78"
-description = "SSD circuit breaker, swap-thrashing guard & 24-bit TrueColor TUI for local LLMs and AI agents."
+description = "Cross-platform SSD circuit breaker, swap-thrashing guard, and desktop monitor for local LLMs and AI agents."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
 repository = "https://github.com/qiuuuz/HEALTH-SSDAI"
 homepage = "https://github.com/qiuuuz/HEALTH-SSDAI"
-keywords = ["ssd", "llm", "tui", "monitor", "ai"]
+keywords = ["ssd", "nvme", "llm", "monitor", "ai"]
 categories = ["command-line-utilities", "os"]
 
 [[bin]]

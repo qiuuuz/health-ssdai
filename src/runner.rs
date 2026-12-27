@@ -9,18 +9,17 @@ use ssdai::cli::ExceedPolicy;
 use ssdai::config::{normalize_exe_stem, AppConfig};
 use ssdai::model::{format_bytes, GuardMode, LogicalTree, ProcessTag, SwapSeverity, WearReceipt};
 use ssdai::telemetry::LiveTelemetryCollector;
-use ssdai::tui::receipt::{render_wear_receipt_ansi, render_wear_receipt_markdown};
+use ssdai::tui::receipt::render_wear_receipt_ansi;
 
 const FIVE_GIB: u64 = 5 * 1024 * 1024 * 1024;
 
 const COMPANION_DAEMONS: &[&str] = &["ollama", "llama-server", "vllm", "lmstudio"];
 
-/// Runs a wrapped AI command/script under a strict SSD write budget and prints an SSD Wear Receipt.
+/// Runs a wrapped AI command/script under a strict SSD write budget and prints a session wear summary.
 pub fn run_wrapped_command(
     cfg: AppConfig,
     budget_bytes: u64,
     on_exceed: Option<ExceedPolicy>,
-    share: bool,
     include_daemon: bool,
     cmd: &[String],
 ) -> i32 {
@@ -255,9 +254,6 @@ pub fn run_wrapped_command(
     };
 
     eprintln!("\n{}", render_wear_receipt_ansi(&receipt));
-    if share {
-        eprintln!("{}\n", render_wear_receipt_markdown(&receipt));
-    }
 
     let _ = GuardMode::ArmedAi;
     exit_code

@@ -56,7 +56,22 @@ fn main() {
     let mut cfg = AppConfig::load_or_default();
 
     let exit_code = match cli.command {
-        None => run_top(cfg, cli.demo, None, false, false, None),
+        None => run_app(cfg, cli.demo, None, false, false, None, false),
+        Some(Commands::App {
+            budget,
+            guard_all,
+            monitor_only,
+            port,
+            no_open,
+        }) => run_app(
+            cfg,
+            cli.demo,
+            budget,
+            guard_all,
+            monitor_only,
+            port,
+            no_open,
+        ),
         Some(Commands::Top {
             budget,
             guard_all,
@@ -88,7 +103,6 @@ fn main() {
         Some(Commands::Run {
             budget,
             on_exceed,
-            share,
             include_daemon,
             cmd,
         }) => {
@@ -102,13 +116,49 @@ fn main() {
                 },
                 None => cfg.default_budget_bytes,
             };
-            runner::run_wrapped_command(cfg, budget_bytes, on_exceed, share, include_daemon, &cmd)
+            runner::run_wrapped_command(cfg, budget_bytes, on_exceed, include_daemon, &cmd)
         }
         Some(Commands::Resume { pid, all }) => run_resume(cfg, pid, all),
     };
 
     if exit_code != 0 {
         process::exit(exit_code);
+    }
+}
+
+fn run_app(
+    mut cfg: AppConfig,
+    demo: bool,
+    budget: Option<String>,
+    guard_all: bool,
+    monitor_only: bool,
+    port: Option<u16>,
+    no_open: bool,
+) -> i32 {
+    if let Some(b) = budget {
+        match parse_human_bytes(&b) {
+            Ok(bytes) => cfg.default_budget_bytes = bytes,
+            Err(e) => {
+                eprintln!("Invalid --budget: {}", e);
+                return 2;
+            }
+        }
+    }
+
+    let initial_mode = if monitor_only {
+        GuardMode::MonitorOnly
+    } else if guard_all {
+        GuardMode::ArmedAll
+    } else {
+        GuardMode::ArmedAi
+    };
+
+    match ssdai::gui::launch_desktop_app(cfg, demo, initial_mode, port, no_open) {
+        Ok(()) => 0,
+        Err(e) => {
+            eprintln!("ssdai desktop app error: {}", e);
+            1
+        }
     }
 }
 

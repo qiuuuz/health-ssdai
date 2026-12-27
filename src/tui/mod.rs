@@ -54,7 +54,6 @@ pub fn run_tui_with_backend(
     initial_mode: GuardMode,
     is_demo: bool,
 ) -> io::Result<()> {
-    // Ensure raw mode is restored even if a panic occurs.
     let orig_hook = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
         let _ = disable_raw_mode();
@@ -68,16 +67,16 @@ pub fn run_tui_with_backend(
     let mut terminal = Terminal::new(term_backend)?;
 
     let theme = ThemeKind::from_name(&cfg.default_theme);
-    let mut app = TuiApp::new(theme, initial_mode, is_demo);
+    let mut app = TuiApp::new(initial_mode, theme, false, is_demo);
 
-    let (first_snap, first_actions) = backend.next_snapshot(app.mode);
+    let (first_snap, first_actions) = backend.next_snapshot(app.guard_mode);
     app.ingest_tick(first_snap, first_actions);
 
     let tick_rate = Duration::from_millis(cfg.poll_interval_ms.max(250));
     let mut last_tick = Instant::now();
 
     loop {
-        terminal.draw(|f| ui::draw(f, &mut app))?;
+        terminal.draw(|f| ui::render(f, &mut app))?;
 
         let timeout = tick_rate
             .checked_sub(last_tick.elapsed())
@@ -101,7 +100,7 @@ pub fn run_tui_with_backend(
         }
 
         if last_tick.elapsed() >= tick_rate {
-            let (snap, actions) = backend.next_snapshot(app.mode);
+            let (snap, actions) = backend.next_snapshot(app.guard_mode);
             app.ingest_tick(snap, actions);
             last_tick = Instant::now();
         }
@@ -117,28 +116,27 @@ fn handle_key(app: &mut TuiApp, backend: &mut dyn TuiBackend, code: KeyCode) {
                 KeyCode::Char('y') | KeyCode::Char('Y') => {
                     if let Some(tree) = app
                         .snapshot
-                        .trees
-                        .iter()
-                        .find(|t| t.root_pid == root_pid)
+                        .as_ref()
+                        .and_then(|s| s.trees.iter().find(|t| t.root_pid == root_pid))
                         .cloned()
                     {
                         match backend.kill_tree(&tree) {
-                            Ok(msg) => app.status_banner = msg,
-                            Err(e) => app.status_banner = format!("ERROR: {}", e),
+                            Ok(msg) => app.status_message = msg,
+                            Err(e) => app.status_message = format!("Error: {e}"),
                         }
                     }
                     app.modal = None;
                 }
                 KeyCode::Char('n') | KeyCode::Char('N') | KeyCode::Esc => {
-                    app.status_banner = "Kill cancelled.".to_string();
+                    app.status_message = "Kill cancelled.".to_string();
                     app.modal = None;
                 }
                 _ => {}
             },
-            ActiveModal::ShareReceipt { .. } => {
+            ActiveModal::Help => {
                 if matches!(
                     code,
-                    KeyCode::Esc | KeyCode::Char('q') | KeyCode::Char('s') | KeyCode::Char('S')
+                    KeyCode::Esc | KeyCode::Char('q') | KeyCode::Char('?') | KeyCode::Char('h')
                 ) {
                     app.modal = None;
                 }
@@ -151,48 +149,51 @@ fn handle_key(app: &mut TuiApp, backend: &mut dyn TuiBackend, code: KeyCode) {
         KeyCode::Char('q') | KeyCode::Char('Q') | KeyCode::Esc => app.should_quit = true,
         KeyCode::Down | KeyCode::Char('j') | KeyCode::Char('n') => app.select_next(),
         KeyCode::Up | KeyCode::Char('p') => app.select_prev(),
+        KeyCode::Char('?') | KeyCode::Char('h') | KeyCode::Char('H') => {
+            app.modal = Some(ActiveModal::Help);
+        }
         KeyCode::Char('t') | KeyCode::Char('T') => {
             app.theme = app.theme.next();
-            app.status_banner = format!("Switched TrueColor theme to {}", app.theme.label());
+            app.status_message = format!("Theme switched to {}.", app.theme.label());
         }
         KeyCode::Char('g') | KeyCode::Char('G') => {
-            app.mode = app.mode.cycle();
-            app.status_banner = format!("Guard mode switched to {}", app.mode.label());
+            app.guard_mode = app.guard_mode.cycle();
+            app.status_message = format!("Guard mode: {}.", app.guard_mode.label());
         }
         KeyCode::Char('x') | KeyCode::Char('X') => {
             app.privacy_mode = !app.privacy_mode;
-            app.status_banner = if app.privacy_mode {
-                "Privacy/Streamer Mode ON — usernames, home paths & API keys redacted.".to_string()
+            app.status_message = if app.privacy_mode {
+                "Privacy mode ON — usernames, home paths & API keys redacted.".to_string()
             } else {
-                "Privacy/Streamer Mode OFF.".to_string()
+                "Privacy mode OFF.".to_string()
             };
         }
         KeyCode::Char('a') | KeyCode::Char('A') => {
             app.ai_only_filter = !app.ai_only_filter;
-            app.status_banner = if app.ai_only_filter {
-                "Showing AI-tagged & Frozen trees only.".to_string()
+            app.status_message = if app.ai_only_filter {
+                "Filter: AI-tagged & Frozen trees only.".to_string()
             } else {
-                "Showing all active process trees.".to_string()
+                "Filter: All active process trees.".to_string()
             };
         }
         KeyCode::Char('f') | KeyCode::Char('F') => {
-            if let Some(tree) = app.selected_tree() {
+            if let Some(tree) = app.selected_tree().cloned() {
                 match backend.freeze_tree(&tree) {
-                    Ok(msg) => app.status_banner = msg,
-                    Err(e) => app.status_banner = format!("ERROR: {}", e),
+                    Ok(msg) => app.status_message = msg,
+                    Err(e) => app.status_message = format!("Error: {e}"),
                 }
             }
         }
         KeyCode::Char('r') | KeyCode::Char('R') => {
-            if let Some(tree) = app.selected_tree() {
+            if let Some(tree) = app.selected_tree().cloned() {
                 match backend.resume_tree(tree.root_pid) {
-                    Ok(msg) => app.status_banner = msg,
-                    Err(e) => app.status_banner = format!("ERROR: {}", e),
+                    Ok(msg) => app.status_message = msg,
+                    Err(e) => app.status_message = format!("Error: {e}"),
                 }
             }
         }
         KeyCode::Char('k') | KeyCode::Char('K') => {
-            if let Some(tree) = app.selected_tree() {
+            if let Some(tree) = app.selected_tree().cloned() {
                 app.modal = Some(ActiveModal::ConfirmKill {
                     root_pid: tree.root_pid,
                     name: tree.name,
@@ -200,17 +201,13 @@ fn handle_key(app: &mut TuiApp, backend: &mut dyn TuiBackend, code: KeyCode) {
             }
         }
         KeyCode::Char('b') | KeyCode::Char('B') | KeyCode::Char('+') => {
-            if let Some(tree) = app.selected_tree() {
+            if let Some(tree) = app.selected_tree().cloned() {
                 backend.bump_budget(tree.root_pid, TEN_GIB);
-                app.status_banner = format!(
-                    "Added +10 GiB write budget to {} (PID {})",
+                app.status_message = format!(
+                    "Added +10 GiB write budget to {} (PID {}).",
                     tree.name, tree.root_pid
                 );
             }
-        }
-        KeyCode::Char('s') | KeyCode::Char('S') => {
-            let markdown = app.build_share_markdown();
-            app.modal = Some(ActiveModal::ShareReceipt { markdown });
         }
         _ => {}
     }

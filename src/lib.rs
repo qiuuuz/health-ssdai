@@ -1,6 +1,7 @@
 pub mod breaker;
 pub mod cli;
 pub mod config;
+pub mod gui;
 pub mod model;
 pub mod telemetry;
 pub mod tui;
@@ -30,6 +31,22 @@ mod contract_tests {
         assert_eq!(
             cfg.classify_process("ollama.exe", "ollama serve"),
             (ProcessTag::Ai, false)
+        );
+        assert_eq!(
+            cfg.classify_process("antigravity.exe", "antigravity --daemon"),
+            (ProcessTag::Ai, false)
+        );
+        assert_eq!(
+            cfg.classify_process("agy.exe", "agy run"),
+            (ProcessTag::Ai, false)
+        );
+        assert_eq!(
+            cfg.classify_process("Cursor.exe", "Cursor.exe"),
+            (ProcessTag::Ai, true)
+        );
+        assert_eq!(
+            cfg.classify_process("windsurf", "windsurf ."),
+            (ProcessTag::Ai, true)
         );
         assert_eq!(
             cfg.classify_process("python.exe", "python train.py --epochs 100"),

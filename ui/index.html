@@ -1,0 +1,2487 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <title>ssdai — SSD Health & AI Process Circuit Breaker</title>
+  <style>
+    /* =========================================================================
+       Apple HIG & Liquid Glass Design Tokens
+       Zero external dependencies, zero AI neon slop, pure macOS Sequoia craft
+       ========================================================================= */
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI Variable", system-ui, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, "Cascadia Code", "Menlo", monospace;
+
+      /* Apple System Semantic Colors (Dark default) */
+      --sys-blue: #0A84FF;
+      --sys-green: #30D158;
+      --sys-orange: #FF9F0A;
+      --sys-red: #FF453A;
+      --sys-cyan: #64D2FF;
+      --sys-indigo-bg: rgba(94, 92, 230, 0.18);
+      --sys-indigo-fg: #9E9BFF;
+      --sys-indigo-border: rgba(158, 155, 255, 0.22);
+
+      /* Dark Glass Surface System */
+      --bg-canvas: #0d0e11;
+      --ambient-1: rgba(24, 34, 51, 0.85);
+      --ambient-2: rgba(27, 26, 32, 0.8);
+      --ambient-3: rgba(18, 28, 42, 0.55);
+
+      --glass-bg: rgba(28, 28, 32, 0.62);
+      --glass-bg-elevated: rgba(36, 36, 42, 0.76);
+      --glass-bg-subtle: rgba(255, 255, 255, 0.04);
+      --glass-bg-hover: rgba(255, 255, 255, 0.065);
+      --glass-bg-active: rgba(10, 132, 255, 0.14);
+      --glass-border: rgba(255, 255, 255, 0.09);
+      --glass-border-strong: rgba(255, 255, 255, 0.15);
+      --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --glass-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.24);
+
+      /* Ink Hierarchy */
+      --text-primary: rgba(255, 255, 255, 0.94);
+      --text-secondary: rgba(235, 235, 245, 0.62);
+      --text-tertiary: rgba(235, 235, 245, 0.38);
+      --text-quaternary: rgba(235, 235, 245, 0.22);
+
+      /* Controls */
+      --seg-track: rgba(118, 118, 128, 0.22);
+      --seg-thumb: rgba(99, 99, 108, 0.56);
+      --seg-thumb-shadow: 0 2px 6px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --track-bg: rgba(255, 255, 255, 0.09);
+      --divider: rgba(255, 255, 255, 0.07);
+      --ring-track: rgba(255, 255, 255, 0.09);
+      --chart-grid: rgba(255, 255, 255, 0.06);
+      --chart-label: rgba(235, 235, 245, 0.38);
+
+      /* Pill Semantic Surfaces (Dark) */
+      --pill-green-bg: rgba(48, 209, 88, 0.15);
+      --pill-green-fg: #30D158;
+      --pill-orange-bg: rgba(255, 159, 10, 0.16);
+      --pill-orange-fg: #FFB340;
+      --pill-red-bg: rgba(255, 69, 58, 0.16);
+      --pill-red-fg: #FF6961;
+      --pill-cyan-bg: rgba(100, 210, 255, 0.15);
+      --pill-cyan-fg: #64D2FF;
+      --pill-blue-bg: rgba(10, 132, 255, 0.16);
+      --pill-blue-fg: #409CFF;
+      --pill-neutral-bg: rgba(255, 255, 255, 0.08);
+      --pill-neutral-fg: rgba(235, 235, 245, 0.72);
+
+      --modal-backdrop: rgba(0, 0, 0, 0.52);
+      --radius-card: 18px;
+      --radius-pill: 999px;
+      --radius-control: 10px;
+    }
+
+    html[data-theme="light"] {
+      --sys-blue: #007AFF;
+      --sys-green: #248A3D;
+      --sys-orange: #C96A00;
+      --sys-red: #D70015;
+      --sys-cyan: #0071A4;
+      --sys-indigo-bg: rgba(88, 86, 214, 0.12);
+      --sys-indigo-fg: #4F4DC4;
+      --sys-indigo-border: rgba(88, 86, 214, 0.22);
+
+      /* Frosted Light Glass Surface System */
+      --bg-canvas: #eef1f5;
+      --ambient-1: rgba(205, 220, 242, 0.75);
+      --ambient-2: rgba(226, 224, 232, 0.65);
+      --ambient-3: rgba(214, 226, 238, 0.55);
+
+      --glass-bg: rgba(255, 255, 255, 0.68);
+      --glass-bg-elevated: rgba(255, 255, 255, 0.86);
+      --glass-bg-subtle: rgba(0, 0, 0, 0.03);
+      --glass-bg-hover: rgba(0, 0, 0, 0.042);
+      --glass-bg-active: rgba(0, 122, 255, 0.09);
+      --glass-border: rgba(0, 0, 0, 0.07);
+      --glass-border-strong: rgba(0, 0, 0, 0.13);
+      --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      --glass-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+      --glass-shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.06);
+
+      --text-primary: #1d1d1f;
+      --text-secondary: rgba(29, 29, 31, 0.62);
+      --text-tertiary: rgba(29, 29, 31, 0.42);
+      --text-quaternary: rgba(29, 29, 31, 0.24);
+
+      --seg-track: rgba(118, 118, 128, 0.14);
+      --seg-thumb: rgba(255, 255, 255, 0.92);
+      --seg-thumb-shadow: 0 2px 6px rgba(0, 0, 0, 0.09), 0 0 0 0.5px rgba(0, 0, 0, 0.05);
+      --track-bg: rgba(0, 0, 0, 0.08);
+      --divider: rgba(0, 0, 0, 0.065);
+      --ring-track: rgba(0, 0, 0, 0.08);
+      --chart-grid: rgba(0, 0, 0, 0.06);
+      --chart-label: rgba(29, 29, 31, 0.42);
+
+      --pill-green-bg: rgba(40, 205, 65, 0.14);
+      --pill-green-fg: #1F7A34;
+      --pill-orange-bg: rgba(255, 149, 0, 0.15);
+      --pill-orange-fg: #B86000;
+      --pill-red-bg: rgba(255, 59, 48, 0.13);
+      --pill-red-fg: #C81E1E;
+      --pill-cyan-bg: rgba(0, 113, 164, 0.12);
+      --pill-cyan-fg: #006694;
+      --pill-blue-bg: rgba(0, 122, 255, 0.12);
+      --pill-blue-fg: #0066D6;
+      --pill-neutral-bg: rgba(0, 0, 0, 0.06);
+      --pill-neutral-fg: rgba(29, 29, 31, 0.68);
+
+      --modal-backdrop: rgba(15, 23, 42, 0.28);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.2s ease;
+    }
+
+    /* Ultra-subtle calm macOS wallpaper ambient depth behind glass */
+    .ambient-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 68% 55% at 18% 8%, var(--ambient-1), transparent 70%),
+        radial-gradient(ellipse 60% 52% at 86% 14%, var(--ambient-2), transparent 68%),
+        radial-gradient(ellipse 70% 58% at 50% 96%, var(--ambient-3), transparent 72%);
+      transition: background 0.3s ease;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Main App Container */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 18px 22px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 100vh;
+    }
+
+    /* Core Liquid Glass Panel */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-inset), var(--glass-shadow);
+      border-radius: var(--radius-card);
+      transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    /* =========================================================================
+       1. Top Floating Glass Toolbar
+       ========================================================================= */
+    .toolbar {
+      position: sticky;
+      top: 14px;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 14px;
+      border-radius: 16px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(10, 132, 255, 0.22), rgba(10, 132, 255, 0.1));
+      border: 1px solid rgba(10, 132, 255, 0.28);
+      display: grid;
+      place-items: center;
+      color: var(--sys-blue);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg-subtle);
+      border: 1px solid var(--glass-border);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--sys-green);
+      box-shadow: 0 0 0 3px rgba(48, 209, 88, 0.18);
+      flex-shrink: 0;
+    }
+
+    .status-dot.demo {
+      background: var(--sys-cyan);
+      box-shadow: 0 0 0 3px rgba(100, 210, 255, 0.2);
+    }
+
+    .status-dot.offline {
+      background: var(--sys-orange);
+      box-shadow: 0 0 0 3px rgba(255, 159, 10, 0.2);
+    }
+
+    /* Apple Segmented Control */
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 11px;
+      background: var(--seg-track);
+      border: 1px solid var(--glass-border);
+      gap: 2px;
+      user-select: none;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 550;
+      padding: 5px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover:not(.active) {
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+      background: var(--seg-thumb);
+      color: var(--text-primary);
+      box-shadow: var(--seg-thumb-shadow);
+    }
+
+    .seg-btn:focus-visible,
+    .tool-btn:focus-visible,
+    .action-btn:focus-visible,
+    .btn:focus-visible {
+      outline: 2px solid var(--sys-blue);
+      outline-offset: 2px;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .tool-btn {
+      appearance: none;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 550;
+      padding: 6px 11px;
+      border-radius: var(--radius-control);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .tool-btn:hover {
+      background: var(--glass-bg-hover);
+      color: var(--text-primary);
+      border-color: var(--glass-border-strong);
+    }
+
+    .tool-btn:active {
+      transform: scale(0.975);
+    }
+
+    .tool-btn.active-blue {
+      background: var(--pill-blue-bg);
+      color: var(--pill-blue-fg);
+      border-color: rgba(10, 132, 255, 0.3);
+    }
+
+    .tool-btn.active-indigo {
+      background: var(--sys-indigo-bg);
+      color: var(--sys-indigo-fg);
+      border-color: var(--sys-indigo-border);
+    }
+
+    .tool-btn.icon-only {
+      padding: 6px 8px;
+    }
+
+    /* =========================================================================
+       2. Bento Metric Row (3 Frosted Glass Cards)
+       ========================================================================= */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .card-icon {
+      color: var(--text-secondary);
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Semantic Pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2.5px 8.5px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .pill-green { background: var(--pill-green-bg); color: var(--pill-green-fg); }
+    .pill-orange { background: var(--pill-orange-bg); color: var(--pill-orange-fg); }
+    .pill-red { background: var(--pill-red-bg); color: var(--pill-red-fg); }
+    .pill-cyan { background: var(--pill-cyan-bg); color: var(--pill-cyan-fg); }
+    .pill-blue { background: var(--pill-blue-bg); color: var(--pill-blue-fg); }
+    .pill-neutral { background: var(--pill-neutral-bg); color: var(--pill-neutral-fg); }
+    .pill-ai {
+      background: var(--sys-indigo-bg);
+      color: var(--sys-indigo-fg);
+      border-color: var(--sys-indigo-border);
+    }
+
+    /* Card 1: SSD Health Ring */
+    .health-body {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex: 1;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      flex-shrink: 0;
+    }
+
+    .ring-svg {
+      width: 104px;
+      height: 104px;
+      transform: rotate(-90deg);
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: var(--ring-track);
+      stroke-width: 8.5;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: var(--sys-green);
+      stroke-width: 8.5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .ring-value {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: var(--text-primary);
+    }
+
+    .ring-label {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+    }
+
+    .health-details {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drive-model {
+      font-size: 14px;
+      font-weight: 620;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .drive-verdict {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: -6px;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 12px;
+    }
+
+    .kv-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .kv-label {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+    }
+
+    .kv-val {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Card 2 & 3: Big Metric + Canvas Chart */
+    .metric-hero-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .metric-big {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .metric-number {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: var(--text-primary);
+    }
+
+    .metric-unit {
+      font-size: 13px;
+      font-weight: 550;
+      color: var(--text-secondary);
+    }
+
+    .metric-sub-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1px;
+      text-align: right;
+    }
+
+    .metric-sub-label {
+      font-size: 10.5px;
+      color: var(--text-tertiary);
+    }
+
+    .metric-sub-val {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Thin Capsule Bar (RAM & Budget) */
+    .capsule-block {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .capsule-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      gap: 8px;
+    }
+
+    .capsule-track {
+      height: 6px;
+      width: 100%;
+      border-radius: var(--radius-pill);
+      background: var(--track-bg);
+      overflow: hidden;
+    }
+
+    .capsule-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: var(--sys-blue);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+    }
+
+    .chart-shell {
+      position: relative;
+      height: 74px;
+      width: 100%;
+      margin-top: auto;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .chart-shell canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .card-foot-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+      min-height: 18px;
+    }
+
+    .culprit-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--sys-indigo-bg);
+      color: var(--sys-indigo-fg);
+      font-size: 11px;
+      font-weight: 550;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       3. Interactive Process Trees Glass Table
+       ========================================================================= */
+    .table-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--divider);
+      flex-wrap: wrap;
+    }
+
+    .table-toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-heading {
+      font-size: 14.5px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .count-chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--pill-neutral-bg);
+      color: var(--text-secondary);
+    }
+
+    .table-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      color: var(--text-tertiary);
+      pointer-events: none;
+      display: inline-flex;
+    }
+
+    .search-input {
+      width: 220px;
+      padding: 6px 28px 6px 31px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      transition: border-color 0.15s ease, background-color 0.15s ease, width 0.2s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: rgba(10, 132, 255, 0.55);
+      background: var(--glass-bg-elevated);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 7px;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      display: none;
+      padding: 2px;
+      border-radius: 50%;
+    }
+
+    .search-clear.visible {
+      display: inline-flex;
+    }
+
+    .search-clear:hover {
+      color: var(--text-primary);
+    }
+
+    .resume-all-btn {
+      appearance: none;
+      border: 1px solid rgba(100, 210, 255, 0.34);
+      background: var(--pill-cyan-bg);
+      color: var(--pill-cyan-fg);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-control);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .resume-all-btn:hover {
+      background: rgba(100, 210, 255, 0.24);
+    }
+
+    .resume-all-btn:active {
+      transform: scale(0.975);
+    }
+
+    .resume-all-btn.hidden {
+      display: none;
+    }
+
+    /* Table */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.proc-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+    }
+
+    .proc-table thead th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      border-bottom: 1px solid var(--divider);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .proc-table thead th:first-child { padding-left: 18px; }
+    .proc-table thead th:last-child { padding-right: 18px; text-align: right; }
+    .proc-table th.num, .proc-table td.num { text-align: right; }
+
+    .proc-table tbody tr {
+      border-bottom: 1px solid var(--divider);
+      cursor: pointer;
+      transition: background-color 0.14s ease;
+    }
+
+    .proc-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .proc-table tbody tr:hover {
+      background: var(--glass-bg-hover);
+    }
+
+    .proc-table tbody tr.selected {
+      background: var(--glass-bg-active);
+    }
+
+    .proc-table tbody td {
+      padding: 11px 14px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .proc-table tbody td:first-child { padding-left: 18px; }
+    .proc-table tbody td:last-child { padding-right: 18px; }
+
+    .proc-name-cell {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      max-width: 280px;
+    }
+
+    .proc-name-stack {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .proc-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .proc-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .child-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--pill-neutral-bg);
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .proc-pid {
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    .write-rate {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .write-rate.idle {
+      font-weight: 500;
+      color: var(--text-tertiary);
+    }
+
+    .write-rate.hot {
+      color: var(--sys-orange);
+    }
+
+    /* Budget Cell */
+    .budget-cell {
+      width: 175px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .budget-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .budget-text strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Row Inline Actions */
+    .row-actions {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .action-btn {
+      appearance: none;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 550;
+      padding: 4.5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      background: var(--glass-bg-hover);
+      color: var(--text-primary);
+      border-color: var(--glass-border-strong);
+    }
+
+    .action-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .action-btn.freeze:hover:not(:disabled) {
+      background: var(--pill-cyan-bg);
+      color: var(--pill-cyan-fg);
+      border-color: rgba(100, 210, 255, 0.32);
+    }
+
+    .action-btn.resume {
+      background: var(--pill-cyan-bg);
+      color: var(--pill-cyan-fg);
+      border-color: rgba(100, 210, 255, 0.3);
+    }
+
+    .action-btn.resume:hover:not(:disabled) {
+      background: rgba(100, 210, 255, 0.26);
+    }
+
+    .action-btn.kill:hover:not(:disabled) {
+      background: var(--pill-red-bg);
+      color: var(--pill-red-fg);
+      border-color: rgba(255, 69, 58, 0.34);
+    }
+
+    .empty-state {
+      padding: 42px 20px;
+      text-align: center;
+      color: var(--text-tertiary);
+      font-size: 13px;
+    }
+
+    /* =========================================================================
+       4. Process Inspector & Recent Activity Footer Bar
+       ========================================================================= */
+    .inspector-bar {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      border-top: 1px solid var(--divider);
+      background: var(--glass-bg-subtle);
+    }
+
+    .inspector-pane {
+      padding: 13px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .inspector-pane + .inspector-pane {
+      border-left: 1px solid var(--divider);
+    }
+
+    .inspector-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+    }
+
+    .inspector-cmd {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-primary);
+      background: var(--glass-bg-subtle);
+      border: 1px solid var(--glass-border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .inspector-cmd.muted {
+      color: var(--text-tertiary);
+      font-family: var(--font-sans);
+    }
+
+    .inspector-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .events-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 68px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .events-list li {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .events-list li.empty {
+      font-family: var(--font-sans);
+      color: var(--text-tertiary);
+    }
+
+    /* =========================================================================
+       5. Frosted Glass Modals & Toast Notifications
+       ========================================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 440px;
+      background: var(--glass-bg-elevated);
+      backdrop-filter: blur(36px) saturate(190%);
+      -webkit-backdrop-filter: blur(36px) saturate(190%);
+      border: 1px solid var(--glass-border-strong);
+      box-shadow: var(--glass-inset), 0 24px 60px rgba(0, 0, 0, 0.45);
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transform: translateY(8px) scale(0.97);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-overlay.open .modal-sheet {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-sheet.wide {
+      max-width: 620px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-icon-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .modal-icon-badge.danger {
+      background: var(--pill-red-bg);
+      color: var(--pill-red-fg);
+    }
+
+    .modal-icon-badge.blue {
+      background: var(--pill-blue-bg);
+      color: var(--pill-blue-fg);
+    }
+
+    .modal-title {
+      font-size: 15.5px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .modal-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .modal-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text-primary);
+      background: var(--glass-bg-subtle);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 14px;
+      max-height: 320px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 9px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+
+    .btn:hover {
+      background: var(--glass-bg-hover);
+      border-color: var(--glass-border-strong);
+    }
+
+    .btn:active {
+      transform: scale(0.975);
+    }
+
+    .btn-primary {
+      background: var(--sys-blue);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #1a8dff;
+      border-color: transparent;
+    }
+
+    .btn-danger {
+      background: var(--sys-red);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background: #ff5a50;
+      border-color: transparent;
+    }
+
+    /* Toast Stack */
+    .toast-stack {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 360px;
+    }
+
+    .toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 14px;
+      border-radius: 13px;
+      background: var(--glass-bg-elevated);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--glass-border-strong);
+      box-shadow: var(--glass-inset), var(--glass-shadow);
+      font-size: 12.5px;
+      font-weight: 550;
+      color: var(--text-primary);
+      animation: toastIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toast.out {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast-icon {
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+
+    .toast.success .toast-icon { color: var(--sys-green); }
+    .toast.error .toast-icon { color: var(--sys-red); }
+    .toast.info .toast-icon { color: var(--sys-blue); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Subtle Scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--glass-border-strong);
+      border-radius: 999px;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 1060px) {
+      .bento-grid {
+        grid-template-columns: 1fr;
+      }
+      .toolbar {
+        grid-template-columns: 1fr;
+        justify-items: stretch;
+      }
+      .toolbar-left, .toolbar-center, .toolbar-right {
+        justify-content: space-between;
+      }
+      .toolbar-center {
+        display: flex;
+        justify-content: center;
+      }
+      .inspector-bar {
+        grid-template-columns: 1fr;
+      }
+      .inspector-pane + .inspector-pane {
+        border-left: none;
+        border-top: 1px solid var(--divider);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- 1. Top Floating Glass Toolbar -->
+    <header class="glass toolbar" role="banner">
+      <div class="toolbar-left">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true" style="background:#ffffff;padding:3px;border-radius:8px;overflow:hidden;">
+            <img src="/logo.png" alt="HEALTH-SSDAI logo" style="width:100%;height:100%;object-fit:contain;display:block;" />
+          </div>
+          <span class="brand-name">ssdai</span>
+        </div>
+        <div class="status-badge" id="conn-badge" title="Backend telemetry status">
+          <span class="status-dot" id="conn-dot"></span>
+          <span id="conn-label">Connecting…</span>
+        </div>
+      </div>
+
+      <div class="toolbar-center">
+        <div class="segmented" role="radiogroup" aria-label="Guard Mode">
+          <button type="button" class="seg-btn active" data-mode="ArmedAi" id="mode-armed-ai">AI Guard</button>
+          <button type="button" class="seg-btn" data-mode="ArmedAll" id="mode-armed-all">Full Guard</button>
+          <button type="button" class="seg-btn" data-mode="MonitorOnly" id="mode-monitor">Monitor</button>
+        </div>
+      </div>
+
+      <div class="toolbar-right">
+        <button type="button" class="tool-btn" id="btn-demo" title="Toggle built-in workload simulator">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2"/>
+            <rect x="9" y="9" width="6" height="6"/>
+            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+          </svg>
+          <span>Demo</span>
+        </button>
+
+        <button type="button" class="tool-btn" id="btn-privacy" title="Redact commands and identifiers for screenshots">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+            <line x1="1" y1="1" x2="23" y2="23"/>
+          </svg>
+          <span>Privacy</span>
+        </button>
+
+        <button type="button" class="tool-btn icon-only" id="btn-theme" title="Switch Dark / Frosted Light Glass" aria-label="Toggle theme">
+          <svg id="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. Bento Metric Row -->
+    <section class="bento-grid" aria-label="System Telemetry">
+      <!-- Card 1: SSD Health Ring -->
+      <article class="glass card">
+        <div class="card-head">
+          <div class="card-title-group">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </span>
+            <h2 class="card-title">SSD Health</h2>
+          </div>
+          <span class="pill pill-green tabular" id="smart-grade">--</span>
+        </div>
+
+        <div class="health-body">
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 104 104" aria-hidden="true">
+              <circle class="ring-track" cx="52" cy="52" r="43"></circle>
+              <circle class="ring-progress" id="health-ring" cx="52" cy="52" r="43"
+                stroke-dasharray="270.18" stroke-dashoffset="270.18"></circle>
+            </svg>
+            <div class="ring-center">
+              <span class="ring-value tabular" id="smart-health">--</span>
+              <span class="ring-label">Remaining</span>
+            </div>
+          </div>
+
+          <div class="health-details">
+            <div class="drive-model" id="smart-model" title="">Detecting NVMe…</div>
+            <div class="drive-verdict" id="smart-verdict">Waiting for SMART telemetry</div>
+            <div class="kv-grid">
+              <div class="kv-item">
+                <span class="kv-label">Lifetime Written</span>
+                <span class="kv-val tabular" id="smart-tbw">--</span>
+              </div>
+              <div class="kv-item">
+                <span class="kv-label">Temperature</span>
+                <span class="kv-val tabular" id="smart-temp">--</span>
+              </div>
+              <div class="kv-item">
+                <span class="kv-label">Since Boot</span>
+                <span class="kv-val tabular" id="smart-boot">--</span>
+              </div>
+              <div class="kv-item">
+                <span class="kv-label">Available Spare</span>
+                <span class="kv-val tabular" id="smart-spare">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 2: Disk Write Flow -->
+      <article class="glass card">
+        <div class="card-head">
+          <div class="card-title-group">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+            </span>
+            <h2 class="card-title">Disk Write Flow</h2>
+          </div>
+          <span class="pill pill-neutral tabular" id="disk-peak-pill">Peak 0.0 MB/s</span>
+        </div>
+
+        <div class="metric-hero-row">
+          <div class="metric-big">
+            <span class="metric-number tabular" id="disk-rate">0.0</span>
+            <span class="metric-unit">MB/s</span>
+          </div>
+          <div class="metric-sub-stack">
+            <span class="metric-sub-label">Session Written</span>
+            <span class="metric-sub-val tabular" id="disk-session-total">0 B</span>
+          </div>
+        </div>
+
+        <div class="chart-shell">
+          <canvas id="disk-chart" aria-label="Disk write rate history"></canvas>
+        </div>
+
+        <div class="card-foot-meta">
+          <span id="disk-elapsed" class="tabular">Session 0s</span>
+          <span id="disk-prevented" class="tabular"></span>
+        </div>
+      </article>
+
+      <!-- Card 3: Memory & Swap Shield -->
+      <article class="glass card">
+        <div class="card-head">
+          <div class="card-title-group">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+              </svg>
+            </span>
+            <h2 class="card-title">Memory &amp; Swap Shield</h2>
+          </div>
+          <span class="pill pill-green" id="swap-severity-pill">Normal</span>
+        </div>
+
+        <div class="metric-hero-row">
+          <div class="metric-big">
+            <span class="metric-number tabular" id="swap-rate">0.0</span>
+            <span class="metric-unit">MB/min</span>
+          </div>
+          <div class="metric-sub-stack">
+            <span class="metric-sub-label">Swap Used</span>
+            <span class="metric-sub-val tabular" id="swap-used-val">0 / 0 GB</span>
+          </div>
+        </div>
+
+        <div class="capsule-block">
+          <div class="capsule-meta">
+            <span>Physical RAM</span>
+            <span class="tabular" id="ram-usage-text">0 / 0 GB (0%)</span>
+          </div>
+          <div class="capsule-track">
+            <div class="capsule-fill" id="ram-bar" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="chart-shell" style="height: 52px;">
+          <canvas id="swap-chart" aria-label="Swap-out rate history"></canvas>
+        </div>
+
+        <div class="card-foot-meta" id="swap-culprit-row">
+          <span class="muted">No swap pressure detected</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- 3. Interactive Process Trees Glass Table -->
+    <section class="glass table-card" aria-label="Process Trees">
+      <div class="table-toolbar">
+        <div class="table-toolbar-left">
+          <h2 class="section-heading">Process Trees</h2>
+          <span class="count-chip tabular" id="proc-count">0</span>
+        </div>
+
+        <div class="table-toolbar-right">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </span>
+            <input type="text" class="search-input" id="search-input" placeholder="Filter process or PID…" autocomplete="off" spellcheck="false" />
+            <button type="button" class="search-clear" id="search-clear" aria-label="Clear search">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="15" y1="9" x2="9" y2="15"/>
+                <line x1="9" y1="9" x2="15" y2="15"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="segmented" role="tablist" aria-label="Process Filter">
+            <button type="button" class="seg-btn active" data-filter="all">All</button>
+            <button type="button" class="seg-btn" data-filter="ai">AI Only</button>
+            <button type="button" class="seg-btn" data-filter="frozen" id="filter-frozen-btn">Frozen</button>
+          </div>
+
+          <button type="button" class="resume-all-btn hidden" id="btn-resume-all">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"/>
+            </svg>
+            <span id="resume-all-label">Resume All</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="proc-table">
+          <thead>
+            <tr>
+              <th>Process</th>
+              <th>Tag</th>
+              <th class="num">RAM</th>
+              <th class="num">Write / s</th>
+              <th>Session Budget</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="proc-tbody">
+            <tr>
+              <td colspan="7" class="empty-state">Waiting for process telemetry…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 4. Process Inspector & Recent Activity Footer Bar -->
+      <div class="inspector-bar">
+        <div class="inspector-pane">
+          <div class="inspector-head">
+            <span id="inspector-title">Process Inspector</span>
+            <span class="mono" id="inspector-pid"></span>
+          </div>
+          <div class="inspector-cmd muted" id="inspector-cmd">Select a process tree row to inspect its command line and budget details.</div>
+          <div class="inspector-meta" id="inspector-meta"></div>
+        </div>
+
+        <div class="inspector-pane">
+          <div class="inspector-head">
+            <span>Circuit-Breaker Log</span>
+            <span class="tabular" id="events-count">0 events</span>
+          </div>
+          <ul class="events-list" id="events-list">
+            <li class="empty">No circuit-breaker events yet — monitoring quietly.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Kill Confirmation Glass Sheet -->
+  <div class="modal-overlay" id="kill-modal" role="dialog" aria-modal="true" aria-labelledby="kill-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <div class="modal-icon-badge danger" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="15" y1="9" x2="9" y2="15"/>
+              <line x1="9" y1="9" x2="15" y2="15"/>
+            </svg>
+          </div>
+          <h3 class="modal-title" id="kill-modal-title">Terminate Process Tree?</h3>
+        </div>
+      </div>
+      <p class="modal-desc" id="kill-modal-desc">
+        This will immediately terminate the selected process and its child processes. Unsaved state may be lost.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="kill-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="kill-confirm">Terminate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // Inline SF-Symbols-Style SVG Snippets
+      // =========================================================================
+      const ICONS = {
+        snowflake: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/><path d="m20 16-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/></svg>`,
+        play: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
+        plus: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+        xCircle: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`,
+        check: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+        alert: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`
+      };
+
+      // =========================================================================
+      // Application State
+      // =========================================================================
+      const state = {
+        data: null,
+        connected: false,
+        inFlight: false,
+        filter: 'all', // 'all' | 'ai' | 'frozen'
+        search: '',
+        selectedPid: null,
+        pendingKill: null, // { pid, name, childCount }
+        busyPids: new Set()
+      };
+
+      // =========================================================================
+      // DOM References
+      // =========================================================================
+      const $ = (id) => document.getElementById(id);
+      const els = {
+        connDot: $('conn-dot'),
+        connLabel: $('conn-label'),
+        modeBtns: document.querySelectorAll('[data-mode]'),
+        filterBtns: document.querySelectorAll('[data-filter]'),
+        filterFrozenBtn: $('filter-frozen-btn'),
+        btnDemo: $('btn-demo'),
+        btnPrivacy: $('btn-privacy'),
+        btnTheme: $('btn-theme'),
+        iconSun: $('icon-sun'),
+        iconMoon: $('icon-moon'),
+        btnResumeAll: $('btn-resume-all'),
+        resumeAllLabel: $('resume-all-label'),
+
+        // Card 1: SMART
+        smartGrade: $('smart-grade'),
+        healthRing: $('health-ring'),
+        smartHealth: $('smart-health'),
+        smartModel: $('smart-model'),
+        smartVerdict: $('smart-verdict'),
+        smartTbw: $('smart-tbw'),
+        smartTemp: $('smart-temp'),
+        smartBoot: $('smart-boot'),
+        smartSpare: $('smart-spare'),
+
+        // Card 2: Disk
+        diskPeakPill: $('disk-peak-pill'),
+        diskRate: $('disk-rate'),
+        diskSessionTotal: $('disk-session-total'),
+        diskChart: $('disk-chart'),
+        diskElapsed: $('disk-elapsed'),
+        diskPrevented: $('disk-prevented'),
+
+        // Card 3: Swap
+        swapSeverityPill: $('swap-severity-pill'),
+        swapRate: $('swap-rate'),
+        swapUsedVal: $('swap-used-val'),
+        ramUsageText: $('ram-usage-text'),
+        ramBar: $('ram-bar'),
+        swapChart: $('swap-chart'),
+        swapCulpritRow: $('swap-culprit-row'),
+
+        // Table & Inspector
+        procCount: $('proc-count'),
+        searchInput: $('search-input'),
+        searchClear: $('search-clear'),
+        procTbody: $('proc-tbody'),
+        inspectorTitle: $('inspector-title'),
+        inspectorPid: $('inspector-pid'),
+        inspectorCmd: $('inspector-cmd'),
+        inspectorMeta: $('inspector-meta'),
+        eventsCount: $('events-count'),
+        eventsList: $('events-list'),
+
+        // Modals & Toasts
+        killModal: $('kill-modal'),
+        killDesc: $('kill-modal-desc'),
+        killCancel: $('kill-cancel'),
+        killConfirm: $('kill-confirm'),
+        toastStack: $('toast-stack')
+      };
+
+      // =========================================================================
+      // Formatting & Utility Helpers
+      // =========================================================================
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function num(v, fallback = 0) {
+        return typeof v === 'number' && Number.isFinite(v) ? v : fallback;
+      }
+
+      function formatBytes(bytes, decimals = 1) {
+        const b = num(bytes, 0);
+        if (b <= 0) return '0 B';
+        const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+        const i = Math.min(Math.floor(Math.log(b) / Math.log(1024)), units.length - 1);
+        const val = b / Math.pow(1024, i);
+        const d = i === 0 ? 0 : (val >= 100 ? 0 : decimals);
+        return `${val.toFixed(d)} ${units[i]}`;
+      }
+
+      function formatTbw(bytes) {
+        const b = num(bytes, -1);
+        if (b < 0) return '--';
+        const tb = b / 1e12;
+        if (tb >= 1) return `${tb.toFixed(tb >= 100 ? 0 : 1)} TBW`;
+        const gb = b / 1e9;
+        return `${gb.toFixed(gb >= 100 ? 0 : 1)} GB`;
+      }
+
+      function formatRate(bps) {
+        const b = num(bps, 0);
+        if (b < 1024) return '0.0 KB/s';
+        if (b < 1024 * 1024) return `${(b / 1024).toFixed(0)} KB/s`;
+        const mb = b / (1024 * 1024);
+        return `${mb.toFixed(mb >= 100 ? 0 : 1)} MB/s`;
+      }
+
+      function formatDuration(secs) {
+        const s = Math.max(0, Math.floor(num(secs, 0)));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const rem = s % 60;
+        if (h > 0) return `${h}h ${m}m`;
+        if (m > 0) return `${m}m ${rem}s`;
+        return `${rem}s`;
+      }
+
+      function getCssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      // =========================================================================
+      // Theme Persistence (Dark Glass default / Frosted Light Glass)
+      // =========================================================================
+      function applyTheme(theme) {
+        const t = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        els.iconSun.style.display = t === 'dark' ? 'block' : 'none';
+        els.iconMoon.style.display = t === 'light' ? 'block' : 'none';
+        try { localStorage.setItem('ssdai-theme', t); } catch (_) {}
+        redrawCharts();
+      }
+
+      (() => {
+        let saved = 'dark';
+        try { saved = localStorage.getItem('ssdai-theme') || 'dark'; } catch (_) {}
+        applyTheme(saved);
+      })();
+
+      // =========================================================================
+      // Toast Notifications
+      // =========================================================================
+      function showToast(message, type = 'success') {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        const icon = type === 'error' ? ICONS.alert : ICONS.check;
+        toast.innerHTML = `<span class="toast-icon">${icon}</span><span>${escapeHtml(message)}</span>`;
+        els.toastStack.appendChild(toast);
+
+        setTimeout(() => {
+          toast.classList.add('out');
+          setTimeout(() => toast.remove(), 200);
+        }, 3200);
+      }
+
+      // =========================================================================
+      // Retina HTML5 Canvas Area Chart Renderer
+      // =========================================================================
+      function drawAreaChart(canvas, values, options) {
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        const width = Math.round(rect.width * dpr);
+        const height = Math.round(rect.height * dpr);
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+        }
+
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        const w = rect.width;
+        const h = rect.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const padTop = 8;
+        const padBottom = 6;
+        const padLeft = 2;
+        const padRight = 6;
+        const plotW = w - padLeft - padRight;
+        const plotH = h - padTop - padBottom;
+
+        const data = Array.isArray(values) && values.length > 0
+          ? values.map((v) => Math.max(0, num(v, 0)))
+          : [0, 0];
+
+        const maxVal = Math.max(options.minMax || 10, ...data) * 1.12;
+        const gridColor = getCssVar('--chart-grid') || 'rgba(255,255,255,0.06)';
+
+        // Subtle horizontal hairline guides
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        [0.25, 0.5, 0.75].forEach((frac) => {
+          const y = Math.round(padTop + plotH * frac) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(w - padRight, y);
+          ctx.stroke();
+        });
+
+        const count = data.length;
+        const pts = data.map((v, i) => {
+          const x = padLeft + (count === 1 ? plotW : (i / (count - 1)) * plotW);
+          const y = padTop + plotH - (v / maxVal) * plotH;
+          return { x, y };
+        });
+
+        // Smooth quadratic path
+        const buildPath = () => {
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          if (pts.length === 2) {
+            ctx.lineTo(pts[1].x, pts[1].y);
+          } else {
+            for (let i = 1; i < pts.length - 1; i++) {
+              const xc = (pts[i].x + pts[i + 1].x) / 2;
+              const yc = (pts[i].y + pts[i + 1].y) / 2;
+              ctx.quadraticCurveTo(pts[i].x, pts[i].y, xc, yc);
+            }
+            const last = pts[pts.length - 1];
+            ctx.lineTo(last.x, last.y);
+          }
+        };
+
+        // Soft translucent vertical fill
+        buildPath();
+        ctx.lineTo(pts[pts.length - 1].x, padTop + plotH);
+        ctx.lineTo(pts[0].x, padTop + plotH);
+        ctx.closePath();
+
+        const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
+        grad.addColorStop(0, options.fillTop);
+        grad.addColorStop(1, options.fillBottom);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Crisp stroke
+        buildPath();
+        ctx.strokeStyle = options.stroke;
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Live endpoint dot
+        const tip = pts[pts.length - 1];
+        ctx.beginPath();
+        ctx.arc(tip.x, tip.y, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = options.stroke;
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function redrawCharts() {
+        const d = state.data;
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+
+        const diskStroke = isLight ? '#007AFF' : '#0A84FF';
+        drawAreaChart(els.diskChart, d && d.disk_history_mb_s, {
+          minMax: 20,
+          stroke: diskStroke,
+          fillTop: isLight ? 'rgba(0, 122, 255, 0.22)' : 'rgba(10, 132, 255, 0.28)',
+          fillBottom: 'rgba(10, 132, 255, 0.0)'
+        });
+
+        const sev = d && d.snapshot && d.snapshot.swap ? d.snapshot.swap.severity : 'Normal';
+        let swapStroke = isLight ? '#248A3D' : '#30D158';
+        let swapFill = isLight ? 'rgba(36, 138, 61, 0.18)' : 'rgba(48, 209, 88, 0.24)';
+        if (sev === 'Elevated') {
+          swapStroke = isLight ? '#C96A00' : '#FF9F0A';
+          swapFill = isLight ? 'rgba(201, 106, 0, 0.2)' : 'rgba(255, 159, 10, 0.26)';
+        } else if (sev === 'Thrashing') {
+          swapStroke = isLight ? '#D70015' : '#FF453A';
+          swapFill = isLight ? 'rgba(215, 0, 21, 0.2)' : 'rgba(255, 69, 58, 0.28)';
+        }
+
+        drawAreaChart(els.swapChart, d && d.swap_history_mb_m, {
+          minMax: 50,
+          stroke: swapStroke,
+          fillTop: swapFill,
+          fillBottom: 'rgba(0, 0, 0, 0.0)'
+        });
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => redrawCharts());
+        ro.observe(els.diskChart);
+        ro.observe(els.swapChart);
+      } else {
+        window.addEventListener('resize', redrawCharts);
+      }
+
+      // =========================================================================
+      // Render Functions
+      // =========================================================================
+      function renderToolbar(d) {
+        // Connection status
+        els.connDot.className = 'status-dot' + (!state.connected ? ' offline' : (d.demo_mode ? ' demo' : ''));
+        if (!state.connected) {
+          els.connLabel.textContent = 'Reconnecting…';
+        } else if (d.demo_mode) {
+          els.connLabel.textContent = 'Demo Simulator';
+        } else {
+          els.connLabel.textContent = 'Live';
+        }
+
+        // Guard Mode Segmented Control
+        els.modeBtns.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.mode === d.mode);
+        });
+
+        // Toggle Buttons
+        els.btnDemo.classList.toggle('active-blue', Boolean(d.demo_mode));
+        els.btnPrivacy.classList.toggle('active-indigo', Boolean(d.privacy_mode));
+      }
+
+      function renderSmartCard(d) {
+        const smart = (d.snapshot && d.snapshot.smart) || {};
+        const gradeObj = d.endurance_grade || {};
+        const health = typeof smart.health_pct === 'number' && Number.isFinite(smart.health_pct)
+          ? Math.max(0, Math.min(100, Math.round(smart.health_pct)))
+          : null;
+
+        // Ring circumference for r=43 is 2 * pi * 43 = 270.1769
+        const C = 270.18;
+        if (health !== null) {
+          els.smartHealth.textContent = `${health}%`;
+          els.healthRing.style.strokeDashoffset = String(C * (1 - health / 100));
+          let ringColor = getCssVar('--sys-green');
+          if (health < 50) ringColor = getCssVar('--sys-red');
+          else if (health < 80) ringColor = getCssVar('--sys-orange');
+          els.healthRing.style.stroke = ringColor;
+        } else {
+          els.smartHealth.textContent = '--';
+          els.healthRing.style.strokeDashoffset = String(C);
+          els.healthRing.style.stroke = getCssVar('--text-tertiary');
+        }
+
+        // Endurance Grade Pill
+        const grade = gradeObj.grade || '--';
+        els.smartGrade.textContent = grade;
+        els.smartGrade.className = 'pill tabular ' + (
+          grade.startsWith('A') ? 'pill-green' :
+          grade.startsWith('B') ? 'pill-blue' :
+          grade.startsWith('C') ? 'pill-orange' :
+          grade === '--' ? 'pill-neutral' : 'pill-red'
+        );
+
+        const model = smart.drive_model
+          ? (d.privacy_mode ? 'NVMe SSD (Redacted)' : smart.drive_model)
+          : 'NVMe Drive Unavailable';
+        els.smartModel.textContent = model;
+        els.smartModel.title = model;
+        els.smartVerdict.textContent = gradeObj.verdict || (smart.source ? `Source: ${smart.source}` : 'SMART telemetry unavailable');
+
+        els.smartTbw.textContent = formatTbw(smart.lifetime_tbw_bytes);
+        els.smartTemp.textContent = typeof smart.temperature_c === 'number' ? `${Math.round(smart.temperature_c)}°C` : '--';
+        els.smartTemp.style.color = typeof smart.temperature_c === 'number' && smart.temperature_c >= 65
+          ? 'var(--sys-red)'
+          : (typeof smart.temperature_c === 'number' && smart.temperature_c >= 55 ? 'var(--sys-orange)' : '');
+        els.smartBoot.textContent = typeof smart.boot_written_bytes === 'number' ? formatBytes(smart.boot_written_bytes) : '--';
+        els.smartSpare.textContent = typeof smart.available_spare_pct === 'number' ? `${Math.round(smart.available_spare_pct)}%` : '--';
+      }
+
+      function renderDiskCard(d) {
+        const snap = d.snapshot || {};
+        const bps = num(snap.physical_disk_write_bps, 0);
+        const mbps = bps / (1024 * 1024);
+        els.diskRate.textContent = mbps >= 100 ? mbps.toFixed(0) : mbps.toFixed(1);
+        els.diskSessionTotal.textContent = formatBytes(snap.session_total_written_bytes);
+
+        const peakMb = num(d.peak_write_bps, 0) / (1024 * 1024);
+        els.diskPeakPill.textContent = `Peak ${peakMb >= 100 ? peakMb.toFixed(0) : peakMb.toFixed(1)} MB/s`;
+
+        els.diskElapsed.textContent = `Session ${formatDuration(snap.elapsed_secs)}`;
+        const prevented = num(d.prevented_bytes_est, 0);
+        els.diskPrevented.textContent = prevented > 0 ? `Est. ${formatBytes(prevented)} saved` : '';
+      }
+
+      function renderSwapCard(d) {
+        const swap = (d.snapshot && d.snapshot.swap) || {};
+        const sev = swap.severity || 'Normal';
+        const swapRate = num(swap.swap_out_mb_per_min, 0);
+
+        els.swapRate.textContent = swapRate >= 100 ? swapRate.toFixed(0) : swapRate.toFixed(1);
+        els.swapSeverityPill.textContent = sev;
+        els.swapSeverityPill.className = 'pill ' + (
+          sev === 'Thrashing' ? 'pill-red' :
+          sev === 'Elevated' ? 'pill-orange' : 'pill-green'
+        );
+
+        const ramUsed = num(swap.ram_used_bytes, 0);
+        const ramTotal = num(swap.ram_total_bytes, 0);
+        const ramPct = ramTotal > 0 ? Math.min(100, Math.round((ramUsed / ramTotal) * 100)) : 0;
+        els.ramUsageText.textContent = `${formatBytes(ramUsed)} / ${formatBytes(ramTotal)} (${ramPct}%)`;
+        els.ramBar.style.width = `${ramPct}%`;
+        els.ramBar.style.backgroundColor = ramPct >= 90
+          ? 'var(--sys-red)'
+          : (ramPct >= 75 ? 'var(--sys-orange)' : 'var(--sys-blue)');
+
+        els.swapUsedVal.textContent = `${formatBytes(swap.swap_used_bytes)} / ${formatBytes(swap.swap_total_bytes)}`;
+
+        const culprit = Array.isArray(swap.top_ai_culprit) && swap.top_ai_culprit.length >= 3
+          ? swap.top_ai_culprit
+          : null;
+        if (culprit) {
+          const [cPid, cName, cBytes] = culprit;
+          const safeName = d.privacy_mode ? `ai-proc-${cPid}` : cName;
+          els.swapCulpritRow.innerHTML =
+            `<span>Top AI Memory</span>` +
+            `<span class="culprit-chip tabular" title="PID ${escapeHtml(cPid)}">${escapeHtml(safeName)} · ${formatBytes(cBytes)}</span>`;
+        } else {
+          els.swapCulpritRow.innerHTML = `<span>No AI swap pressure detected</span>`;
+        }
+      }
+
+      function tagPillHtml(tag) {
+        switch (tag) {
+          case 'Ai': return `<span class="pill pill-ai">AI</span>`;
+          case 'Dev': return `<span class="pill pill-blue">DEV</span>`;
+          case 'System': return `<span class="pill pill-neutral">SYS</span>`;
+          default: return `<span class="pill pill-neutral">OTHER</span>`;
+        }
+      }
+
+      function statusPillHtml(status) {
+        switch (status) {
+          case 'Frozen': return `<span class="pill pill-cyan">Frozen</span>`;
+          case 'HighIo': return `<span class="pill pill-orange">High I/O</span>`;
+          case 'ExceededWarn': return `<span class="pill pill-red">Exceeded</span>`;
+          case 'Killed': return `<span class="pill pill-red">Killed</span>`;
+          default: return `<span class="pill pill-green">Safe</span>`;
+        }
+      }
+
+      function renderProcessTable(d) {
+        const trees = Array.isArray(d.snapshot && d.snapshot.trees) ? d.snapshot.trees : [];
+        const frozenCount = num(d.frozen_count, 0);
+
+        // Frozen filter count & Resume All button
+        els.filterFrozenBtn.textContent = frozenCount > 0 ? `Frozen (${frozenCount})` : 'Frozen';
+        els.btnResumeAll.classList.toggle('hidden', frozenCount <= 0);
+        els.resumeAllLabel.textContent = `Resume All (${frozenCount})`;
+
+        const q = state.search.trim().toLowerCase();
+        const filtered = trees.filter((t) => {
+          if (state.filter === 'ai' && t.tag !== 'Ai') return false;
+          if (state.filter === 'frozen' && t.status !== 'Frozen') return false;
+          if (q) {
+            const hay = `${t.name || ''} ${t.root_pid || ''} ${t.display_command || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        els.procCount.textContent = filtered.length === trees.length
+          ? String(trees.length)
+          : `${filtered.length} / ${trees.length}`;
+
+        if (filtered.length === 0) {
+          const msg = trees.length === 0
+            ? 'No active process trees reported yet.'
+            : 'No process trees match the current filter.';
+          els.procTbody.innerHTML = `<tr><td colspan="7" class="empty-state">${escapeHtml(msg)}</td></tr>`;
+          renderInspector(d, trees);
+          return;
+        }
+
+        const rowsHtml = filtered.map((t) => {
+          const pid = t.root_pid;
+          const isSelected = state.selectedPid === pid;
+          const isFrozen = t.status === 'Frozen';
+          const isKilled = t.status === 'Killed';
+          const isBusy = state.busyPids.has(pid);
+
+          const written = num(t.session_written_bytes, 0);
+          const budget = Math.max(1, num(t.budget_bytes, 10 * 1024 * 1024 * 1024));
+          const pct = Math.min(100, (written / budget) * 100);
+          const barColor = pct >= 100
+            ? 'var(--sys-red)'
+            : (pct >= 80 ? 'var(--sys-orange)' : (isFrozen ? 'var(--sys-cyan)' : 'var(--sys-blue)'));
+
+          const writeBps = num(t.write_bps, 0);
+          const writeClass = writeBps >= 50 * 1024 * 1024 ? 'hot' : (writeBps < 1024 ? 'idle' : '');
+          const writeLabel = t.unreadable_io ? 'Restricted' : formatRate(writeBps);
+
+          const childBadge = num(t.child_count, 0) > 0
+            ? `<span class="child-badge tabular">+${num(t.child_count, 0)}</span>`
+            : '';
+
+          const freezeResumeBtn = isFrozen
+            ? `<button type="button" class="action-btn resume" data-act="resume" data-pid="${pid}" ${isBusy || isKilled ? 'disabled' : ''} title="Resume process tree">${ICONS.play}<span>Resume</span></button>`
+            : `<button type="button" class="action-btn freeze" data-act="freeze" data-pid="${pid}" ${isBusy || isKilled ? 'disabled' : ''} title="Suspend process tree">${ICONS.snowflake}<span>Freeze</span></button>`;
+
+          return `
+            <tr data-pid="${pid}" class="${isSelected ? 'selected' : ''}">
+              <td>
+                <div class="proc-name-cell">
+                  <div class="proc-name-stack">
+                    <div class="proc-name-row">
+                      <span class="proc-name" title="${escapeHtml(t.name)}">${escapeHtml(t.name || 'unknown')}</span>
+                      ${childBadge}
+                    </div>
+                    <span class="proc-pid mono">PID ${escapeHtml(pid)}</span>
+                  </div>
+                </div>
+              </td>
+              <td>${tagPillHtml(t.tag)}</td>
+              <td class="num tabular">${formatBytes(t.rss_bytes)}</td>
+              <td class="num tabular"><span class="write-rate ${writeClass}">${writeLabel}</span></td>
+              <td>
+                <div class="budget-cell">
+                  <div class="budget-text tabular">
+                    <strong>${formatBytes(written)}</strong>
+                    <span>/ ${formatBytes(budget, 0)}</span>
+                  </div>
+                  <div class="capsule-track">
+                    <div class="capsule-fill" style="width:${pct.toFixed(1)}%; background:${barColor};"></div>
+                  </div>
+                </div>
+              </td>
+              <td>${statusPillHtml(t.status)}</td>
+              <td>
+                <div class="row-actions">
+                  ${freezeResumeBtn}
+                  <button type="button" class="action-btn" data-act="budget" data-pid="${pid}" ${isBusy || isKilled ? 'disabled' : ''} title="Add +10 GB to session write budget">${ICONS.plus}<span>10 GB</span></button>
+                  <button type="button" class="action-btn kill" data-act="kill" data-pid="${pid}" ${isBusy || isKilled ? 'disabled' : ''} title="Terminate process tree">${ICONS.xCircle}<span>Kill</span></button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        els.procTbody.innerHTML = rowsHtml;
+        renderInspector(d, trees);
+      }
+
+      function renderInspector(d, trees) {
+        const selected = trees.find((t) => t.root_pid === state.selectedPid) || null;
+        if (selected) {
+          els.inspectorTitle.textContent = `Inspector · ${selected.name || 'Process'}`;
+          els.inspectorPid.textContent = `PID ${selected.root_pid}`;
+          const cmd = d.privacy_mode
+            ? `[Command redacted in Privacy Mode — ${selected.name || 'process'}]`
+            : (selected.display_command || selected.name || '(command unavailable)');
+          els.inspectorCmd.textContent = cmd;
+          els.inspectorCmd.title = cmd;
+          els.inspectorCmd.classList.remove('muted');
+
+          const children = num(selected.child_count, 0);
+          els.inspectorMeta.innerHTML =
+            `<span class="tabular">Children: <strong>${children}</strong></span>` +
+            `<span class="tabular">Written: <strong>${formatBytes(selected.session_written_bytes)}</strong></span>` +
+            `<span class="tabular">Budget: <strong>${formatBytes(selected.budget_bytes, 0)}</strong></span>` +
+            `<span class="tabular">RAM: <strong>${formatBytes(selected.rss_bytes)}</strong></span>`;
+        } else {
+          els.inspectorTitle.textContent = 'Process Inspector';
+          els.inspectorPid.textContent = '';
+          els.inspectorCmd.textContent = 'Select a process tree row to inspect its full command line and budget.';
+          els.inspectorCmd.title = '';
+          els.inspectorCmd.classList.add('muted');
+          els.inspectorMeta.innerHTML = '';
+        }
+
+        const events = Array.isArray(d.recent_events) ? d.recent_events : [];
+        els.eventsCount.textContent = `${events.length} ${events.length === 1 ? 'event' : 'events'}`;
+        if (events.length === 0) {
+          els.eventsList.innerHTML = `<li class="empty">No circuit-breaker events yet — monitoring quietly.</li>`;
+        } else {
+          els.eventsList.innerHTML = events.slice(-20).reverse().map((ev) => {
+            const text = d.privacy_mode ? ev.replace(/([A-Za-z]:\\[^\s]+|\/[^\s]+)/g, '[path]') : ev;
+            return `<li title="${escapeHtml(text)}">${escapeHtml(text)}</li>`;
+          }).join('');
+        }
+      }
+
+      function renderAll(d) {
+        if (!d) return;
+        renderToolbar(d);
+        renderSmartCard(d);
+        renderDiskCard(d);
+        renderSwapCard(d);
+        renderProcessTable(d);
+        redrawCharts();
+      }
+
+      // =========================================================================
+      // API Client
+      // =========================================================================
+      async function fetchState() {
+        if (state.inFlight) return;
+        state.inFlight = true;
+        try {
+          const res = await fetch('/api/state', { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
+          state.data = json;
+          state.connected = true;
+          renderAll(json);
+        } catch (_) {
+          state.connected = false;
+          if (state.data) {
+            renderToolbar(state.data);
+          } else {
+            els.connDot.className = 'status-dot offline';
+            els.connLabel.textContent = 'Reconnecting…';
+          }
+        } finally {
+          state.inFlight = false;
+        }
+      }
+
+      async function postAction(url, successFallback, pid = null) {
+        if (pid !== null) {
+          state.busyPids.add(pid);
+          if (state.data) renderProcessTable(state.data);
+        }
+        try {
+          const res = await fetch(url, { method: 'POST' });
+          let body = {};
+          try { body = await res.json(); } catch (_) {}
+          if (!res.ok || body.ok === false) {
+            throw new Error(body.error || body.message || `Request failed (${res.status})`);
+          }
+          showToast(body.message || successFallback, 'success');
+          await fetchState();
+        } catch (err) {
+          showToast(err && err.message ? err.message : 'Action failed', 'error');
+        } finally {
+          if (pid !== null) {
+            state.busyPids.delete(pid);
+            if (state.data) renderProcessTable(state.data);
+          }
+        }
+      }
+
+      // =========================================================================
+      // Modals (Kill Sheet & Receipt)
+      // =========================================================================
+      function openKillModal(proc) {
+        state.pendingKill = proc;
+        const childText = num(proc.child_count, 0) > 0
+          ? ` and its ${proc.child_count} child process${proc.child_count === 1 ? '' : 'es'}`
+          : '';
+        els.killDesc.innerHTML =
+          `Terminate <strong>${escapeHtml(proc.name || 'process')}</strong> ` +
+          `<span class="mono">(PID ${escapeHtml(proc.root_pid)})</span>${childText}? ` +
+          `Unsaved progress inside this process tree will be lost.`;
+        els.killModal.classList.add('open');
+        els.killCancel.focus();
+      }
+
+      function closeKillModal() {
+        els.killModal.classList.remove('open');
+        state.pendingKill = null;
+      }
+
+      // =========================================================================
+      // Event Listeners
+      // =========================================================================
+      // Guard Mode Segmented Control
+      const MODE_ENDPOINTS = {
+        ArmedAi: '/api/mode/armed-ai',
+        ArmedAll: '/api/mode/armed-all',
+        MonitorOnly: '/api/mode/monitor'
+      };
+      els.modeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.mode;
+          const ep = MODE_ENDPOINTS[mode];
+          if (ep) postAction(ep, `Switched to ${btn.textContent}`);
+        });
+      });
+
+      // Top Right Controls
+      els.btnDemo.addEventListener('click', () => postAction('/api/toggle-demo', 'Toggled Simulation Mode'));
+      els.btnPrivacy.addEventListener('click', () => postAction('/api/toggle-privacy', 'Toggled Privacy Mode'));
+      els.btnTheme.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        applyTheme(cur === 'dark' ? 'light' : 'dark');
+      });
+
+      // Resume All
+      els.btnResumeAll.addEventListener('click', () => {
+        postAction('/api/resume-all', 'Resumed all frozen process trees');
+      });
+
+      // Table Filter Tabs
+      els.filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.dataset.filter;
+          els.filterBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          if (state.data) renderProcessTable(state.data);
+        });
+      });
+
+      // Search Input
+      els.searchInput.addEventListener('input', (e) => {
+        state.search = e.target.value;
+        els.searchClear.classList.toggle('visible', state.search.length > 0);
+        if (state.data) renderProcessTable(state.data);
+      });
+
+      els.searchClear.addEventListener('click', () => {
+        state.search = '';
+        els.searchInput.value = '';
+        els.searchClear.classList.remove('visible');
+        if (state.data) renderProcessTable(state.data);
+        els.searchInput.focus();
+      });
+
+      // Table Row Selection & Inline Actions (Event Delegation)
+      els.procTbody.addEventListener('click', (e) => {
+        const actionBtn = e.target.closest('[data-act]');
+        if (actionBtn) {
+          e.stopPropagation();
+          const act = actionBtn.dataset.act;
+          const pid = Number(actionBtn.dataset.pid);
+          if (!Number.isFinite(pid)) return;
+
+          if (act === 'freeze') {
+            postAction(`/api/freeze/${pid}`, `Frozen PID ${pid}`, pid);
+          } else if (act === 'resume') {
+            postAction(`/api/resume/${pid}`, `Resumed PID ${pid}`, pid);
+          } else if (act === 'budget') {
+            postAction(`/api/budget/${pid}`, `Added +10 GB budget to PID ${pid}`, pid);
+          } else if (act === 'kill') {
+            const trees = (state.data && state.data.snapshot && state.data.snapshot.trees) || [];
+            const proc = trees.find((t) => t.root_pid === pid) || { root_pid: pid, name: `PID ${pid}`, child_count: 0 };
+            openKillModal(proc);
+          }
+          return;
+        }
+
+        const row = e.target.closest('tr[data-pid]');
+        if (row) {
+          const pid = Number(row.dataset.pid);
+          state.selectedPid = state.selectedPid === pid ? null : pid;
+          if (state.data) renderProcessTable(state.data);
+        }
+      });
+
+      // Kill Modal Controls
+      els.killCancel.addEventListener('click', closeKillModal);
+      els.killModal.addEventListener('click', (e) => {
+        if (e.target === els.killModal) closeKillModal();
+      });
+      els.killConfirm.addEventListener('click', () => {
+        const target = state.pendingKill;
+        closeKillModal();
+        if (target) {
+          postAction(`/api/kill/${target.root_pid}`, `Terminated ${target.name || `PID ${target.root_pid}`}`, target.root_pid);
+        }
+      });
+
+      // Keyboard Shortcuts
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (els.killModal.classList.contains('open')) closeKillModal();
+        } else if (e.key === '/' && document.activeElement !== els.searchInput &&
+                   !els.killModal.classList.contains('open')) {
+          e.preventDefault();
+          els.searchInput.focus();
+        }
+      });
+
+      // =========================================================================
+      // Boot & 1000ms Polling Loop
+      // =========================================================================
+      fetchState();
+      setInterval(fetchState, 1000);
+    })();
+  </script>
+</body>
+</html>

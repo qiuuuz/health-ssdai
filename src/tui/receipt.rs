@@ -2,73 +2,116 @@ use crate::model::{format_bytes, SmartHealth, SwapMetrics, SwapSeverity, WearRec
 
 const RESET: &str = "\x1b[0m";
 const BOLD: &str = "\x1b[1m";
-const CYAN: &str = "\x1b[38;2;0;229;255m";
-const EMERALD: &str = "\x1b[38;2;52;211;153m";
-const AMBER: &str = "\x1b[38;2;251;191;36m";
-const ROSE: &str = "\x1b[38;2;251;113;133m";
-const FUCHSIA: &str = "\x1b[38;2;232;121;249m";
-const ICE: &str = "\x1b[38;2;56;189;248m";
-const MUTED: &str = "\x1b[38;2;148;163;184m";
 
-/// Renders a neofetch/fastfetch-style 24-bit TrueColor NVMe AI Health & Endurance Card (`ssdai check`).
+// Apple macOS Dark Mode HIG palette (neutral graphite + restrained system accents).
+const RULE: &str = "\x1b[38;2;56;56;58m"; // #38383a separator
+const LABEL: &str = "\x1b[38;2;152;152;157m"; // #98989d secondaryLabel
+const VALUE: &str = "\x1b[38;2;245;245;247m"; // #f5f5f7 off-white
+const SUBTLE: &str = "\x1b[38;2;99;99;102m"; // #636366 tertiaryLabel
+const BLUE: &str = "\x1b[38;2;10;132;255m"; // #0a84ff systemBlue
+const GREEN: &str = "\x1b[38;2;48;209;88m"; // #30d158 systemGreen
+const ORANGE: &str = "\x1b[38;2;255;159;10m"; // #ff9f0a systemOrange
+const RED: &str = "\x1b[38;2;255;69;58m"; // #ff453a systemRed
+const CYAN: &str = "\x1b[38;2;100;210;255m"; // #64d2ff systemCyan
+
+fn inline_bar(ratio: f64, width: usize, fill_color: &str) -> String {
+    let clamped = ratio.clamp(0.0, 1.0);
+    let filled = ((clamped * width as f64).round() as usize).min(width);
+    let empty = width.saturating_sub(filled);
+    format!(
+        "{fill_color}{fill}{RULE}{rest}{RESET}",
+        fill = "━".repeat(filled),
+        rest = "─".repeat(empty),
+    )
+}
+
+/// Renders a clean, Apple-inspired zero-admin NVMe SSD Health Card (`ssdai check`).
 pub fn render_check_card_ansi(smart: &SmartHealth, swap: &SwapMetrics) -> String {
     let (grade, verdict) = smart.endurance_grade(swap);
     let grade_color = match grade {
-        "A+" | "A" => EMERALD,
-        "B" | "C" => AMBER,
-        _ => ROSE,
+        "A+" | "A" => GREEN,
+        "B" | "C" => ORANGE,
+        _ => RED,
     };
 
-    let model = smart
-        .drive_model
-        .as_deref()
-        .unwrap_or("Primary System SSD (Model Hidden)");
-    let health = smart
-        .health_pct
-        .map(|h| format!("{}% remaining", h))
-        .unwrap_or_else(|| "N/A (install smartctl or run elevated)".to_string());
-    let spare = smart
-        .available_spare_pct
-        .map(|s| format!("{}%", s))
+    let model = smart.drive_model.as_deref().unwrap_or("Primary System SSD");
+
+    let health_line = match smart.health_pct {
+        Some(pct) => {
+            let color = if pct >= 85 {
+                GREEN
+            } else if pct >= 60 {
+                ORANGE
+            } else {
+                RED
+            };
+            let bar = inline_bar(pct as f64 / 100.0, 14, color);
+            let spare = smart
+                .available_spare_pct
+                .map(|s| format!("  {SUBTLE}·{RESET}  {LABEL}Spare{RESET} {VALUE}{s}%{RESET}"))
+                .unwrap_or_default();
+            format!("{bar}  {color}{BOLD}{pct}%{RESET}{spare}")
+        }
+        None => format!("{SUBTLE}Unavailable (install smartctl or run elevated){RESET}"),
+    };
+
+    let tbw = smart
+        .lifetime_tbw_bytes
+        .map(|b| format!("{:.2} TB", (b as f64) / 1_000_000_000_000.0))
         .unwrap_or_else(|| "N/A".to_string());
     let temp = smart
         .temperature_c
-        .map(|t| format!("{}°C", t))
-        .unwrap_or_else(|| "N/A".to_string());
-    let tbw = smart
-        .lifetime_tbw_bytes
-        .map(|b| format!("{:.2} TB written", (b as f64) / 1_000_000_000_000.0))
-        .unwrap_or_else(|| "N/A".to_string());
+        .map(|t| {
+            let tc = if t >= 65 {
+                RED
+            } else if t >= 55 {
+                ORANGE
+            } else {
+                VALUE
+            };
+            format!("{tc}{t}°C{RESET}")
+        })
+        .unwrap_or_else(|| format!("{SUBTLE}N/A{RESET}"));
     let boot_writes = smart
         .boot_written_bytes
         .map(format_bytes)
         .unwrap_or_else(|| "N/A".to_string());
 
+    let ram_pct = swap.ram_pct();
+    let ram_color = if ram_pct >= 90.0 {
+        RED
+    } else if ram_pct >= 75.0 {
+        ORANGE
+    } else {
+        BLUE
+    };
+    let ram_bar = inline_bar(ram_pct / 100.0, 14, ram_color);
+
     let (swap_label, swap_color) = match swap.severity {
-        SwapSeverity::Normal => ("NORMAL", EMERALD),
-        SwapSeverity::Elevated => ("ELEVATED", AMBER),
-        SwapSeverity::Thrashing => ("⚠ THRASHING", ROSE),
+        SwapSeverity::Normal => ("Normal", GREEN),
+        SwapSeverity::Elevated => ("Elevated", ORANGE),
+        SwapSeverity::Thrashing => ("Thrashing", RED),
     };
 
     format!(
-        "{CYAN}{BOLD}┌────────────────────── HEALTH-SSDAI · SSD AI READINESS CARD ──────────────────────┐{RESET}\n\
-         {CYAN}│{RESET}   {FUCHSIA}{BOLD}╔═══════╗{RESET}   {BOLD}Drive Model   :{RESET} {model}\n\
-         {CYAN}│{RESET}   {FUCHSIA}{BOLD}║ 🛡 AI ║{RESET}   {BOLD}NAND Health   :{RESET} {EMERALD}{BOLD}{health}{RESET} (Spare: {spare})\n\
-         {CYAN}│{RESET}   {FUCHSIA}{BOLD}║  SSD  ║{RESET}   {BOLD}Lifetime TBW  :{RESET} {AMBER}{BOLD}{tbw}{RESET}   Temp: {ICE}{temp}{RESET}\n\
-         {CYAN}│{RESET}   {FUCHSIA}{BOLD}╚═╦═╦═╦═╝{RESET}   {BOLD}Boot Writes   :{RESET} {boot_writes}\n\
-         {CYAN}│{RESET}     {MUTED}║ ║ ║{RESET}     {BOLD}RAM / Swap    :{RESET} {ram_pct:.0}% RAM · Swap {swap_color}{BOLD}{swap_label}{RESET} (+{swap_rate:.0} MB/m)\n\
-         {CYAN}│{RESET}               {BOLD}SMART Source  :{RESET} {MUTED}{source}{RESET}\n\
-         {CYAN}├──────────────────────────────────────────────────────────────────────────────────┤{RESET}\n\
-         {CYAN}│{RESET}   {BOLD}AI ENDURANCE GRADE:{RESET} {grade_color}{BOLD}[ {grade} ]{RESET}  {verdict}\n\
-         {CYAN}└──────────────────────────────────────────────────────────────────────────────────┘{RESET}\n\
-         {MUTED}Tip: Run `ssdai top` for live TrueColor protection or `ssdai top --demo` for a safe simulator.{RESET}",
+        "\n  {BLUE}{BOLD}ssdai{RESET}  {LABEL}SSD Health & AI Readiness{RESET}\n\
+        {RULE}  ──────────────────────────────────────────────────────────────────{RESET}\n\
+        \x20 {LABEL}Drive{RESET}           {VALUE}{BOLD}{model}{RESET}\n\
+        \x20 {LABEL}NAND Health{RESET}     {health_line}\n\
+        \x20 {LABEL}Lifetime TBW{RESET}    {VALUE}{tbw}{RESET}  {SUBTLE}·{RESET}  {LABEL}Temp{RESET} {temp}  {SUBTLE}·{RESET}  {LABEL}Boot{RESET} {VALUE}{boot_writes}{RESET}\n\
+        \x20 {LABEL}Memory{RESET}          {ram_bar}  {VALUE}{ram_pct:.0}%{RESET}\n\
+        \x20 {LABEL}Swap Activity{RESET}   {swap_color}● {swap_label}{RESET}  {LABEL}(+{swap_rate:.0} MB/min){RESET}\n\
+        \x20 {LABEL}Source{RESET}          {SUBTLE}{source}{RESET}\n\
+        {RULE}  ──────────────────────────────────────────────────────────────────{RESET}\n\
+        \x20 {LABEL}Endurance{RESET}       {grade_color}{BOLD}[ {grade} ]{RESET}  {VALUE}{verdict}{RESET}\n\
+        \n  {SUBTLE}Run `ssdai top` for live protection or `ssdai top --demo` for a safe preview.{RESET}",
         model = model,
-        health = health,
-        spare = spare,
+        health_line = health_line,
         tbw = tbw,
         temp = temp,
         boot_writes = boot_writes,
-        ram_pct = swap.ram_pct(),
+        ram_bar = ram_bar,
+        ram_pct = ram_pct,
         swap_label = swap_label,
         swap_color = swap_color,
         swap_rate = swap.swap_out_mb_per_min,
@@ -79,25 +122,40 @@ pub fn render_check_card_ansi(smart: &SmartHealth, swap: &SwapMetrics) -> String
     )
 }
 
-/// Renders a colorful terminal "SSD Wear Receipt" (`ssdai run`).
+/// Renders a clean, restrained "SSD Wear Receipt" (`ssdai run`).
 pub fn render_wear_receipt_ansi(r: &WearReceipt) -> String {
     let total = r.total_attributed_bytes();
     let annual_tbw = r.annualized_tbw();
-    let warranty_ratio = annual_tbw / 600.0; // standard 600 TBW 1TB consumer NVMe rating
+    let warranty_ratio = annual_tbw / 600.0;
+    let budget_ratio = if r.budget_bytes == 0 {
+        0.0
+    } else {
+        (total as f64) / (r.budget_bytes as f64)
+    };
+
+    let bar_color = if r.was_frozen_or_stopped || budget_ratio >= 1.0 {
+        RED
+    } else if budget_ratio >= 0.75 {
+        ORANGE
+    } else {
+        GREEN
+    };
+    let budget_bar = inline_bar(budget_ratio, 14, bar_color);
 
     let burn_color = if annual_tbw >= 300.0 {
-        ROSE
+        RED
     } else if annual_tbw >= 80.0 {
-        AMBER
+        ORANGE
     } else {
-        EMERALD
+        GREEN
     };
 
     let mut out = format!(
-        "{CYAN}{BOLD}┌──────────────────────── 🧾 HEALTH-SSDAI · SSD WEAR RECEIPT ──────────────────────┐{RESET}\n\
-         {CYAN}│{RESET}  {BOLD}Command          :{RESET} {cmd}\n\
-         {CYAN}│{RESET}  {BOLD}Duration         :{RESET} {dur:.1}s   {BOLD}Budget:{RESET} {budget}\n\
-         {CYAN}│{RESET}  {BOLD}Direct Writes    :{RESET} {direct}\n",
+        "\n  {BLUE}{BOLD}ssdai{RESET}  {LABEL}SSD WEAR RECEIPT{RESET}\n\
+        {RULE}  ──────────────────────────────────────────────────────────────────{RESET}\n\
+        \x20 {LABEL}Command{RESET}         {VALUE}{cmd}{RESET}\n\
+        \x20 {LABEL}Duration{RESET}        {VALUE}{dur:.1}s{RESET}  {SUBTLE}·{RESET}  {LABEL}Budget{RESET} {VALUE}{budget}{RESET}\n\
+        \x20 {LABEL}Direct Writes{RESET}   {VALUE}{direct}{RESET}\n",
         cmd = r.command_label,
         dur = r.duration_secs,
         budget = format_bytes(r.budget_bytes),
@@ -106,15 +164,16 @@ pub fn render_wear_receipt_ansi(r: &WearReceipt) -> String {
 
     if let Some(daemon) = &r.companion_daemon_name {
         out.push_str(&format!(
-            "{CYAN}│{RESET}  {BOLD}Companion Daemon :{RESET} {FUCHSIA}{daemon}{RESET} (+{bytes})\n",
+            "  {LABEL}Companion{RESET}       {VALUE}{daemon}{RESET}  {LABEL}(+{bytes}){RESET}\n",
             daemon = daemon,
             bytes = format_bytes(r.companion_written_bytes),
         ));
     }
 
     out.push_str(&format!(
-        "{CYAN}│{RESET}  {BOLD}Total SSD Impact :{RESET} {AMBER}{BOLD}{total}{RESET}  (Peak: {peak}/s · Thrash Events: {thrash})\n\
-         {CYAN}│{RESET}  {BOLD}Annualized Burn  :{RESET} {burn_color}{BOLD}{annual:.1} TBW/yr{RESET} {MUTED}(~{ratio:.2}x a typical 600 TBW 1TB NVMe warranty){RESET}\n",
+        "  {LABEL}Total Impact{RESET}    {budget_bar}  {VALUE}{BOLD}{total}{RESET}  {LABEL}(Peak {peak}/s · Thrash {thrash}){RESET}\n\
+        \x20 {LABEL}Annualized{RESET}      {burn_color}{BOLD}{annual:.1} TBW/yr{RESET}  {SUBTLE}({ratio:.2}x a 600 TBW 1TB NVMe){RESET}\n",
+        budget_bar = budget_bar,
         total = format_bytes(total),
         peak = format_bytes(r.peak_write_bps),
         thrash = r.thrash_events,
@@ -125,61 +184,13 @@ pub fn render_wear_receipt_ansi(r: &WearReceipt) -> String {
 
     if r.was_frozen_or_stopped {
         out.push_str(&format!(
-            "{CYAN}│{RESET}  {ICE}{BOLD}❄ CIRCUIT BREAKER:{RESET} Workload paused — Est. {EMERALD}{BOLD}{saved}{RESET} SSD wear prevented!\n",
+            "  {LABEL}Breaker{RESET}         {CYAN}{BOLD}❄ Paused{RESET}  {LABEL}Est. {GREEN}{saved}{RESET}{LABEL} SSD wear prevented{RESET}\n",
             saved = format_bytes(r.prevented_bytes_est),
         ));
     }
 
     out.push_str(&format!(
-        "{CYAN}{BOLD}└──────────────────────────────────────────────────────────────────────────────────┘{RESET}"
+        "{RULE}  ──────────────────────────────────────────────────────────────────{RESET}"
     ));
     out
-}
-
-/// Renders a compact, copy-pasteable GitHub / Reddit Markdown SSD Wear Receipt (`--share` or TUI `[S]`).
-pub fn render_wear_receipt_markdown(r: &WearReceipt) -> String {
-    let total = r.total_attributed_bytes();
-    let annual_tbw = r.annualized_tbw();
-    let status = if r.was_frozen_or_stopped {
-        format!(
-            "❄ Circuit Breaker Triggered (~{} est. wear prevented)",
-            format_bytes(r.prevented_bytes_est)
-        )
-    } else {
-        "● Completed Within SSD Budget".to_string()
-    };
-
-    let mut md = format!(
-        "### 🛡 SSD Wear Receipt (`ssdai`)\n\
-         | Metric | Value |\n\
-         | --- | --- |\n\
-         | **Workload** | `{cmd}` |\n\
-         | **Duration** | {dur:.1}s |\n\
-         | **Total Disk Writes** | **{total}** (Peak: {peak}/s) |\n\
-         | **Annualized Burn Rate** | **{annual:.1} TBW/year** (~{ratio:.2}x 600 TBW 1TB NVMe) |\n\
-         | **Swap Thrashing Events** | {thrash} (Peak: {swap:.0} MB/min) |\n\
-         | **Breaker Status** | {status} |\n",
-        cmd = r.command_label.replace('`', "'"),
-        dur = r.duration_secs,
-        total = format_bytes(total),
-        peak = format_bytes(r.peak_write_bps),
-        annual = annual_tbw,
-        ratio = annual_tbw / 600.0,
-        thrash = r.thrash_events,
-        swap = r.peak_swap_out_mb_per_min,
-        status = status,
-    );
-
-    if let Some(daemon) = &r.companion_daemon_name {
-        md.push_str(&format!(
-            "| **Companion AI Daemon** | `{}` (+{}) |\n",
-            daemon,
-            format_bytes(r.companion_written_bytes)
-        ));
-    }
-
-    md.push_str(
-        "\n*Generated by [HEALTH-SSDAI (`ssdai`)](https://github.com/qiuuuz/HEALTH-SSDAI)*",
-    );
-    md
 }

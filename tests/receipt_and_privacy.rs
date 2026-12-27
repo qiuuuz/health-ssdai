@@ -1,9 +1,7 @@
 use ssdai::model::{GuardMode, SmartHealth, SmartSource, SwapMetrics, TreeStatus, WearReceipt};
 use ssdai::tui::app::redact_sensitive_command;
 use ssdai::tui::demo::DemoSimulator;
-use ssdai::tui::receipt::{
-    render_check_card_ansi, render_wear_receipt_ansi, render_wear_receipt_markdown,
-};
+use ssdai::tui::receipt::{render_check_card_ansi, render_wear_receipt_ansi};
 use ssdai::tui::TuiBackend;
 
 #[test]
@@ -56,11 +54,9 @@ fn check_card_and_wear_receipt_render_grades_and_annualized_tbw() {
     };
 
     let ansi = render_wear_receipt_ansi(&receipt);
-    let md = render_wear_receipt_markdown(&receipt);
     assert!(ansi.contains("SSD WEAR RECEIPT"));
     assert!(ansi.contains("TBW/yr"));
-    assert!(md.contains("Companion AI Daemon"));
-    assert!(md.contains("HEALTH-SSDAI"));
+    assert!(ansi.contains("ollama"));
 }
 
 #[test]

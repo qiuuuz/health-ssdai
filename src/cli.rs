@@ -14,21 +14,40 @@ pub enum ExceedPolicy {
 #[command(
     name = "ssdai",
     version,
-    about = "HEALTH-SSDAI — SSD circuit breaker, swap-thrashing guard & TrueColor TUI for AI workloads",
-    long_about = "Protects your NVMe/SSD lifespan (TBW) from runaway AI coding agents and local LLM swap thrashing across Windows, macOS, and Linux."
+    about = "HEALTH-SSDAI — SSD circuit breaker, swap-thrashing guard & desktop monitor for AI workloads",
+    long_about = "Protects NVMe/SSD lifespan (TBW) from runaway AI coding agents and local LLM swap thrashing across Windows, macOS, and Linux."
 )]
 pub struct Cli {
     #[command(subcommand)]
     pub command: Option<Commands>,
 
-    /// Launch interactive TUI directly in zero-write Demo Simulation Mode.
+    /// Launch in zero-write Simulation Mode (safe evaluation without touching real processes).
     #[arg(long, global = true)]
     pub demo: bool,
 }
 
 #[derive(Debug, Subcommand)]
 pub enum Commands {
-    /// Launch the 24-bit TrueColor interactive terminal dashboard (default).
+    /// Launch the Apple Liquid Glass standalone desktop app (default when double-clicking ssdai).
+    #[command(alias = "gui")]
+    App {
+        /// Per-tree SSD write budget (e.g. `10GB`, `500MB`).
+        #[arg(short, long)]
+        budget: Option<String>,
+        /// Auto-freeze all non-protected processes, not just AI-tagged trees.
+        #[arg(long, conflicts_with = "monitor_only")]
+        guard_all: bool,
+        /// Start in passive monitor mode (warnings only, manual freeze still works).
+        #[arg(long)]
+        monitor_only: bool,
+        /// Optional fixed localhost port (defaults to an ephemeral loopback port).
+        #[arg(long)]
+        port: Option<u16>,
+        /// Start local app server without automatically opening the desktop window.
+        #[arg(long)]
+        no_open: bool,
+    },
+    /// Launch the interactive terminal dashboard (TUI).
     Top {
         /// Per-tree SSD write budget (e.g. `10GB`, `500MB`, `1.5TB`).
         #[arg(short, long)]
@@ -39,13 +58,13 @@ pub enum Commands {
         /// Start in passive monitor mode (warnings only, manual [F] freeze still works).
         #[arg(long)]
         monitor_only: bool,
-        /// Initial color theme (`cyber`, `tokyo`, `emerald`).
+        /// Initial color theme (`apple`, `slate`, `mocha`, `nord`).
         #[arg(short, long)]
         theme: Option<String>,
     },
     /// Print an instant zero-admin NVMe SMART Health & AI Endurance Grade Card.
     Check {
-        /// Emit machine-readable JSON instead of the TrueColor card.
+        /// Emit machine-readable JSON instead of the terminal card.
         #[arg(long)]
         json: bool,
     },
@@ -66,7 +85,7 @@ pub enum Commands {
         #[arg(long)]
         freeze_on_thrash: bool,
     },
-    /// Wrap a specific AI command/script with a write budget and print an SSD Wear Receipt.
+    /// Wrap a specific AI command/script with a write budget and print a session wear summary.
     Run {
         /// Session write budget for this command (default from config: `10GB`).
         #[arg(short, long)]
@@ -74,9 +93,6 @@ pub enum Commands {
         /// Action when budget is exceeded (defaults to `freeze` on TTY, `kill` on headless CI).
         #[arg(long, value_enum)]
         on_exceed: Option<ExceedPolicy>,
-        /// Also output a copy-pasteable GitHub/Reddit Markdown receipt block on exit.
-        #[arg(long)]
-        share: bool,
         /// Also allow freezing an active companion AI daemon (e.g. `ollama serve`) on budget breach.
         #[arg(long)]
         include_daemon: bool,

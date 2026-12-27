@@ -21,7 +21,7 @@ pub struct AppConfig {
     pub poll_interval_ms: u64,
     /// Extra user-defined AI process name substrings (case-insensitive).
     pub extra_ai_signatures: Vec<String>,
-    /// Default color theme name (`cyber`, `tokyo`, `emerald`).
+    /// Default color theme name (`apple`, `slate`, `mocha`, `nord`).
     pub default_theme: String,
 }
 
@@ -34,7 +34,7 @@ impl Default for AppConfig {
             swap_thrash_mb_per_min: 256.0,
             poll_interval_ms: 1000,
             extra_ai_signatures: Vec::new(),
-            default_theme: "cyber".to_string(),
+            default_theme: "apple".to_string(),
         }
     }
 }
@@ -63,6 +63,9 @@ pub const BUILTIN_AI_SIGNATURES: &[&str] = &[
     "mlx_lm",
     "sglang",
     "tabby",
+    "antigravity",
+    "cursor",
+    "windsurf",
 ];
 
 /// Keywords inside `python` / `node` / `bun` / `uv` command lines that indicate an AI workload.
@@ -268,7 +271,8 @@ impl AppConfig {
             return (ProcessTag::System, is_ide_shell);
         }
 
-        if BUILTIN_AI_SIGNATURES.iter().any(|sig| stem.contains(sig))
+        if stem == "agy"
+            || BUILTIN_AI_SIGNATURES.iter().any(|sig| stem.contains(sig))
             || self
                 .extra_ai_signatures
                 .iter()

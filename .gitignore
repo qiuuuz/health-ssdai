@@ -1,5 +1,7 @@
 /target
+/dist
 /.superpowers
 *.log
+*.tmp
 .DS_Store
 Thumbs.db
