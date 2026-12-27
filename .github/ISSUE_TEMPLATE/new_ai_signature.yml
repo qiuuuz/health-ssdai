@@ -1,0 +1,23 @@
+name: Add New AI Tool Signature
+description: Request or propose a new local LLM / AI agent process name for built-in [AI] detection
+labels: ["good first issue", "enhancement"]
+body:
+  - type: input
+    id: tool_name
+    attributes:
+      label: AI Tool / Agent Name
+      placeholder: "e.g. ComfyUI, Goose, Jan, Open-WebUI"
+    validations:
+      required: true
+  - type: input
+    id: exe_name
+    attributes:
+      label: Executable / Command Line Pattern
+      placeholder: "e.g. comfyui.exe or python main.py --listen"
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Why does it need SSD write protection?
+      placeholder: "e.g. Generates large temporary checkpoints / cache loops."

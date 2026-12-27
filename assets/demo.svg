@@ -1,0 +1,238 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 500" width="920" height="500" role="img" aria-label="HEALTH-SSDAI (ssdai) 24-bit TrueColor TUI animated demo">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e17"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="cyanBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00e5ff"/>
+      <stop offset="100%" stop-color="#e879f9"/>
+    </linearGradient>
+    <style>
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .s1 { animation: scene1 14s infinite; }
+      .s2 { animation: scene2 14s infinite; opacity: 0; }
+      .s3 { animation: scene3 14s infinite; opacity: 0; }
+      .s4 { animation: scene4 14s infinite; opacity: 0; }
+      @keyframes scene1 {
+        0%, 22% { opacity: 1; }
+        25%, 97% { opacity: 0; }
+        100% { opacity: 1; }
+      }
+      @keyframes scene2 {
+        0%, 22% { opacity: 0; }
+        25%, 47% { opacity: 1; }
+        50%, 100% { opacity: 0; }
+      }
+      @keyframes scene3 {
+        0%, 47% { opacity: 0; }
+        50%, 72% { opacity: 1; }
+        75%, 100% { opacity: 0; }
+      }
+      @keyframes scene4 {
+        0%, 72% { opacity: 0; }
+        75%, 97% { opacity: 1; }
+        100% { opacity: 0; }
+      }
+      .pulse { animation: pulseAnim 1.1s ease-in-out infinite; }
+      @keyframes pulseAnim {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.45; }
+      }
+    </style>
+  </defs>
+
+  <!-- Terminal Window Chrome -->
+  <rect x="0" y="0" width="920" height="500" rx="14" fill="url(#bgGrad)" stroke="#1e293b" stroke-width="2"/>
+  <rect x="0" y="0" width="920" height="36" rx="14" fill="#162033"/>
+  <rect x="0" y="22" width="920" height="14" fill="#162033"/>
+  <circle cx="22" cy="18" r="6" fill="#fb7185"/>
+  <circle cx="42" cy="18" r="6" fill="#fbbf24"/>
+  <circle cx="62" cy="18" r="6" fill="#34d399"/>
+  <text x="460" y="23" text-anchor="middle" fill="#94a3b8" font-size="12" class="mono">ssdai — HEALTH-SSDAI · Cross-Platform SSD Circuit Breaker (Win · macOS · Linux)</text>
+
+  <!-- SCENE 1: Normal AI Workload -->
+  <g class="s1 mono">
+    <text x="24" y="64" fill="#00e5ff" font-size="13" font-weight="700">$ ssdai top</text>
+    <rect x="24" y="76" width="872" height="36" rx="6" fill="#111827" stroke="#00e5ff" stroke-opacity="0.55"/>
+    <text x="38" y="99" fill="#00e5ff" font-size="13" font-weight="700">🛡 ssdai v0.1.0</text>
+    <text x="172" y="99" fill="#e879f9" font-size="12" font-weight="700">[ARMED (AI)]</text>
+    <text x="285" y="99" fill="#94a3b8" font-size="12">│ SSD:</text>
+    <text x="336" y="99" fill="#34d399" font-size="12" font-weight="700">96% ●</text>
+    <text x="386" y="99" fill="#e2e8f0" font-size="12">(14.2 TB, 41°C)</text>
+    <text x="530" y="99" fill="#94a3b8" font-size="12">│ Session:</text>
+    <text x="612" y="99" fill="#fbbf24" font-size="12" font-weight="700">4.77 GB</text>
+    <text x="720" y="99" fill="#94a3b8" font-size="12">│ Theme: Cyber Neon</text>
+
+    <!-- Gauges -->
+    <rect x="24" y="122" width="428" height="62" rx="6" fill="#111827" stroke="#334155"/>
+    <text x="38" y="143" fill="#e2e8f0" font-size="12" font-weight="700">RAM 68%  [████████████░░░░░░] 10.9 / 16.0 GB</text>
+    <text x="38" y="168" fill="#00e5ff" font-size="12">Disk Write Flow (42 MB/s):  ▁▂▃▂▃▄▃▂▃▂▃▄</text>
+
+    <rect x="468" y="122" width="428" height="62" rx="6" fill="#111827" stroke="#334155"/>
+    <text x="482" y="143" fill="#34d399" font-size="12" font-weight="700">SWAP ● NORMAL (+24 MB/m) · Top AI: ollama</text>
+    <text x="482" y="168" fill="#34d399" font-size="12">Swap-Out Churn:             ▁▁▁▂▁▁▁▁▂▁▁▁</text>
+
+    <!-- Table -->
+    <rect x="24" y="196" width="872" height="218" rx="6" fill="#0f1523" stroke="#334155"/>
+    <rect x="25" y="197" width="870" height="28" rx="5" fill="#162033"/>
+    <text x="38" y="216" fill="#00e5ff" font-size="12" font-weight="700">PID      PROCESS TREE                TAG    RAM        WRITE/s     SESSION / BUDGET          STATUS</text>
+
+    <text x="38" y="250" fill="#e2e8f0" font-size="12">22910    python (agent_loop.py +5)</text>
+    <text x="308" y="250" fill="#e879f9" font-size="12" font-weight="700">AI</text>
+    <text x="358" y="250" fill="#e2e8f0" font-size="12">2.4 GB</text>
+    <text x="438" y="250" fill="#34d399" font-size="12">24 MB/s</text>
+    <text x="526" y="250" fill="#34d399" font-size="12">██░░░░░░ 2.10 / 10.0 GB</text>
+    <text x="748" y="250" fill="#34d399" font-size="12" font-weight="700">● SAFE</text>
+
+    <text x="38" y="284" fill="#e2e8f0" font-size="12">14820    ollama serve (+2)</text>
+    <text x="308" y="284" fill="#e879f9" font-size="12" font-weight="700">AI</text>
+    <text x="358" y="284" fill="#e2e8f0" font-size="12">7.8 GB</text>
+    <text x="438" y="284" fill="#34d399" font-size="12">14 MB/s</text>
+    <text x="526" y="284" fill="#34d399" font-size="12">██░░░░░░ 1.95 / 10.0 GB</text>
+    <text x="748" y="284" fill="#34d399" font-size="12" font-weight="700">● SAFE</text>
+
+    <text x="38" y="318" fill="#e2e8f0" font-size="12">19402    claude (+3)</text>
+    <text x="308" y="318" fill="#e879f9" font-size="12" font-weight="700">AI</text>
+    <text x="358" y="318" fill="#e2e8f0" font-size="12">850 MB</text>
+    <text x="438" y="318" fill="#34d399" font-size="12">3.2 MB/s</text>
+    <text x="526" y="318" fill="#34d399" font-size="12">█░░░░░░░ 0.60 / 10.0 GB</text>
+    <text x="748" y="318" fill="#34d399" font-size="12" font-weight="700">● SAFE</text>
+
+    <text x="38" y="352" fill="#94a3b8" font-size="12">08812    node (vite dev +1)</text>
+    <text x="308" y="352" fill="#34d399" font-size="12" font-weight="700">DEV</text>
+    <text x="358" y="352" fill="#94a3b8" font-size="12">420 MB</text>
+    <text x="438" y="352" fill="#94a3b8" font-size="12">0.8 MB/s</text>
+    <text x="526" y="352" fill="#94a3b8" font-size="12">░░░░░░░░ 0.12 / 10.0 GB</text>
+    <text x="748" y="352" fill="#34d399" font-size="12">● SAFE</text>
+
+    <text x="24" y="446" fill="#94a3b8" font-size="12">▶ Scene 1/4: Live process-tree write budgets &amp; zero-admin NVMe SMART health active.</text>
+  </g>
+
+  <!-- SCENE 2: Runaway AI Loop + Swap Thrashing Spike -->
+  <g class="s2 mono">
+    <text x="24" y="64" fill="#fbbf24" font-size="13" font-weight="700">⚠ RUNAWAY AI LOOP DETECTED + RAM→SWAP THRASHING SPIKE</text>
+    <rect x="24" y="76" width="872" height="36" rx="6" fill="#111827" stroke="#fbbf24" stroke-opacity="0.8"/>
+    <text x="38" y="99" fill="#00e5ff" font-size="13" font-weight="700">🛡 ssdai v0.1.0</text>
+    <text x="172" y="99" fill="#e879f9" font-size="12" font-weight="700">[ARMED (AI)]</text>
+    <text x="285" y="99" fill="#94a3b8" font-size="12">│ SSD:</text>
+    <text x="336" y="99" fill="#fbbf24" font-size="12" font-weight="700">96% ▲</text>
+    <text x="386" y="99" fill="#e2e8f0" font-size="12">(14.2 TB, 54°C)</text>
+    <text x="530" y="99" fill="#94a3b8" font-size="12">│ Session:</text>
+    <text x="612" y="99" fill="#fb7185" font-size="12" font-weight="700">14.28 GB</text>
+    <text x="720" y="99" fill="#94a3b8" font-size="12">│ Theme: Cyber Neon</text>
+
+    <rect x="24" y="122" width="428" height="62" rx="6" fill="#111827" stroke="#fbbf24"/>
+    <text x="38" y="143" fill="#fb7185" font-size="12" font-weight="700">RAM 94%  [█████████████████░] 15.0 / 16.0 GB</text>
+    <text x="38" y="168" fill="#fbbf24" font-size="12">Disk Write Flow (840 MB/s): ▂▃▅▆▇███████</text>
+
+    <rect x="468" y="122" width="428" height="62" rx="6" fill="#2a121c" stroke="#fb7185" stroke-width="1.5"/>
+    <text x="482" y="143" fill="#fb7185" font-size="12" font-weight="700" class="pulse">SWAP ⚠ THRASHING (+480 MB/m) · Top AI: ollama</text>
+    <text x="482" y="168" fill="#fb7185" font-size="12">Swap-Out Churn:             ▃▅▆▇██▇█████</text>
+
+    <rect x="24" y="196" width="872" height="218" rx="6" fill="#0f1523" stroke="#fbbf24"/>
+    <rect x="25" y="197" width="870" height="28" rx="5" fill="#162033"/>
+    <text x="38" y="216" fill="#00e5ff" font-size="12" font-weight="700">PID      PROCESS TREE                TAG    RAM        WRITE/s     SESSION / BUDGET          STATUS</text>
+
+    <rect x="28" y="232" width="864" height="28" rx="4" fill="#fbbf24" fill-opacity="0.16"/>
+    <text x="38" y="250" fill="#fef08a" font-size="12" font-weight="700">22910    python (agent_loop.py +5)</text>
+    <text x="308" y="250" fill="#e879f9" font-size="12" font-weight="700">AI</text>
+    <text x="358" y="250" fill="#e2e8f0" font-size="12">2.4 GB</text>
+    <text x="438" y="250" fill="#fb7185" font-size="12" font-weight="700">680 MB/s</text>
+    <text x="526" y="250" fill="#fb7185" font-size="12" font-weight="700">███████░ 9.42 / 10.0 GB</text>
+    <text x="748" y="250" fill="#fbbf24" font-size="12" font-weight="700">▲ HIGH I/O</text>
+
+    <text x="38" y="284" fill="#e2e8f0" font-size="12">14820    ollama serve (+2)</text>
+    <text x="308" y="284" fill="#e879f9" font-size="12" font-weight="700">AI</text>
+    <text x="358" y="284" fill="#fb7185" font-size="12" font-weight="700">9.8 GB</text>
+    <text x="438" y="284" fill="#fbbf24" font-size="12">155 MB/s</text>
+    <text x="526" y="284" fill="#fbbf24" font-size="12">███░░░░░ 4.10 / 10.0 GB</text>
+    <text x="748" y="284" fill="#fbbf24" font-size="12" font-weight="700">▲ HIGH I/O</text>
+
+    <text x="38" y="318" fill="#e2e8f0" font-size="12">19402    claude (+3)</text>
+    <text x="308" y="318" fill="#e879f9" font-size="12" font-weight="700">AI</text>
+    <text x="358" y="318" fill="#e2e8f0" font-size="12">850 MB</text>
+    <text x="438" y="318" fill="#34d399" font-size="12">4.1 MB/s</text>
+    <text x="526" y="318" fill="#34d399" font-size="12">█░░░░░░░ 0.64 / 10.0 GB</text>
+    <text x="748" y="318" fill="#34d399" font-size="12">● SAFE</text>
+
+    <text x="24" y="446" fill="#fbbf24" font-size="12" font-weight="700">▶ WARNING: python (PID 22910) reached 94% of 10.0 GB SSD write budget (exited children included)!</text>
+  </g>
+
+  <!-- SCENE 3: Circuit Breaker Trips -> FROZEN -->
+  <g class="s3 mono">
+    <text x="24" y="64" fill="#38bdf8" font-size="13" font-weight="700">❄ CIRCUIT BREAKER TRIGGERED — RUNAWAY AI FROZEN AT 0 MB/s (STATE PRESERVED)</text>
+    <rect x="24" y="76" width="872" height="36" rx="6" fill="#111827" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="38" y="99" fill="#00e5ff" font-size="13" font-weight="700">🛡 ssdai v0.1.0</text>
+    <text x="172" y="99" fill="#e879f9" font-size="12" font-weight="700">[ARMED (AI)]</text>
+    <text x="285" y="99" fill="#94a3b8" font-size="12">│ SSD:</text>
+    <text x="336" y="99" fill="#34d399" font-size="12" font-weight="700">96% ●</text>
+    <text x="386" y="99" fill="#e2e8f0" font-size="12">(14.2 TB, 44°C)</text>
+    <text x="530" y="99" fill="#94a3b8" font-size="12">│ Session:</text>
+    <text x="612" y="99" fill="#38bdf8" font-size="12" font-weight="700">14.88 GB</text>
+    <text x="720" y="99" fill="#38bdf8" font-size="12" font-weight="700">│ 1 FROZEN</text>
+
+    <rect x="24" y="122" width="428" height="62" rx="6" fill="#111827" stroke="#38bdf8"/>
+    <text x="38" y="143" fill="#e2e8f0" font-size="12" font-weight="700">RAM 82%  [██████████████░░░░] 13.1 / 16.0 GB</text>
+    <text x="38" y="168" fill="#38bdf8" font-size="12">Disk Write Flow (18 MB/s):  ▅▆▇███▅▂▁▁▁▁</text>
+
+    <rect x="468" y="122" width="428" height="62" rx="6" fill="#111827" stroke="#334155"/>
+    <text x="482" y="143" fill="#34d399" font-size="12" font-weight="700">SWAP ● STABILIZED (+32 MB/m)</text>
+    <text x="482" y="168" fill="#34d399" font-size="12">Swap-Out Churn:             ▇██▇▄▂▁▁▁▁▁▁</text>
+
+    <rect x="24" y="196" width="872" height="218" rx="6" fill="#0f1523" stroke="#38bdf8"/>
+    <rect x="25" y="197" width="870" height="28" rx="5" fill="#162033"/>
+    <text x="38" y="216" fill="#00e5ff" font-size="12" font-weight="700">PID      PROCESS TREE                TAG    RAM        WRITE/s     SESSION / BUDGET          STATUS</text>
+
+    <rect x="28" y="232" width="864" height="30" rx="4" fill="#38bdf8" fill-opacity="0.18"/>
+    <rect x="28" y="232" width="4" height="30" fill="#38bdf8"/>
+    <text x="38" y="251" fill="#bae6fd" font-size="12" font-weight="700">22910    python (agent_loop.py +5)</text>
+    <text x="308" y="251" fill="#e879f9" font-size="12" font-weight="700">AI</text>
+    <text x="358" y="251" fill="#bae6fd" font-size="12">2.4 GB</text>
+    <text x="438" y="251" fill="#38bdf8" font-size="12" font-weight="700">0 B/s</text>
+    <text x="526" y="251" fill="#fb7185" font-size="12" font-weight="700">████████ 10.02 / 10.0 GB</text>
+    <text x="748" y="251" fill="#38bdf8" font-size="12" font-weight="700">❄ FROZEN</text>
+
+    <text x="38" y="286" fill="#e2e8f0" font-size="12">14820    ollama serve (+2)</text>
+    <text x="308" y="286" fill="#e879f9" font-size="12" font-weight="700">AI</text>
+    <text x="358" y="286" fill="#e2e8f0" font-size="12">9.6 GB</text>
+    <text x="438" y="286" fill="#34d399" font-size="12">16 MB/s</text>
+    <text x="526" y="286" fill="#34d399" font-size="12">███░░░░░ 4.22 / 10.0 GB</text>
+    <text x="748" y="286" fill="#34d399" font-size="12">● SAFE</text>
+
+    <text x="24" y="446" fill="#38bdf8" font-size="12" font-weight="700">▶ ❄ FROZEN python (PID 22910) at 10.02 GB — Est. 2.39 TB/hr SSD wear prevented! Press [R] to Resume.</text>
+  </g>
+
+  <!-- SCENE 4: ssdai check + SSD Wear Receipt -->
+  <g class="s4 mono">
+    <text x="24" y="64" fill="#34d399" font-size="13" font-weight="700">$ ssdai check   &amp;&amp;   $ ssdai run --budget 10GB --share -- python agent_loop.py</text>
+
+    <!-- Health Card -->
+    <rect x="24" y="80" width="872" height="156" rx="8" fill="#0f172a" stroke="#00e5ff" stroke-opacity="0.7"/>
+    <text x="42" y="104" fill="#00e5ff" font-size="12" font-weight="700">🛡 HEALTH-SSDAI · SSD AI READINESS CARD (ZERO-ADMIN NVMe SMART)</text>
+    <text x="42" y="132" fill="#e879f9" font-size="13" font-weight="700">╔═══════╗</text>
+    <text x="42" y="150" fill="#e879f9" font-size="13" font-weight="700">║ 🛡 AI ║</text>
+    <text x="42" y="168" fill="#e879f9" font-size="13" font-weight="700">║  SSD  ║</text>
+    <text x="42" y="186" fill="#e879f9" font-size="13" font-weight="700">╚═╦═╦═╦═╝</text>
+
+    <text x="148" y="132" fill="#e2e8f0" font-size="12"><tspan font-weight="700">Drive Model  :</tspan> Samsung SSD 990 PRO 1TB NVMe</text>
+    <text x="148" y="152" fill="#e2e8f0" font-size="12"><tspan font-weight="700">NAND Health  :</tspan> <tspan fill="#34d399" font-weight="700">96% remaining</tspan> (Available Spare: 100%)</text>
+    <text x="148" y="172" fill="#e2e8f0" font-size="12"><tspan font-weight="700">Lifetime TBW :</tspan> <tspan fill="#fbbf24" font-weight="700">14.20 TB written</tspan>   Temp: <tspan fill="#38bdf8">41°C</tspan></text>
+    <text x="148" y="192" fill="#e2e8f0" font-size="12"><tspan font-weight="700">AI ENDURANCE GRADE:</tspan> <tspan fill="#34d399" font-weight="700">[ A+ ]</tspan> Optimal AI SSD Endurance</text>
+
+    <!-- Wear Receipt -->
+    <rect x="24" y="250" width="872" height="168" rx="8" fill="#0f172a" stroke="#e879f9" stroke-opacity="0.7"/>
+    <text x="42" y="274" fill="#e879f9" font-size="12" font-weight="700">🧾 SSD WEAR RECEIPT — SHAREABLE ON REDDIT / GITHUB (--share)</text>
+    <text x="42" y="302" fill="#e2e8f0" font-size="12"><tspan font-weight="700">Workload         :</tspan> python agent_loop.py (Duration: 18.4s · Budget: 10.00 GB)</text>
+    <text x="42" y="324" fill="#e2e8f0" font-size="12"><tspan font-weight="700">Total SSD Impact :</tspan> <tspan fill="#fbbf24" font-weight="700">10.02 GB</tspan> (Peak: 680 MB/s · Swap Thrash Events: 1)</text>
+    <text x="42" y="346" fill="#e2e8f0" font-size="12"><tspan font-weight="700">Annualized Burn  :</tspan> <tspan fill="#fb7185" font-weight="700">17,185 TBW/yr</tspan> (~28.6x a 600 TBW 1TB NVMe warranty!)</text>
+    <text x="42" y="370" fill="#38bdf8" font-size="12" font-weight="700">❄ CIRCUIT BREAKER: Paused safely — Est. 2.39 TB/hr SSD wear prevented!</text>
+    <text x="42" y="398" fill="#34d399" font-size="12" font-weight="700">Try safely in 5 seconds (0 bytes written to disk):  $ ssdai top --demo</text>
+  </g>
+
+  <!-- Persistent Footer Bar -->
+  <rect x="24" y="460" width="872" height="26" rx="5" fill="#111827"/>
+  <text x="36" y="477" fill="#94a3b8" font-size="11" class="mono">
+    <tspan fill="#00e5ff" font-weight="700">[F]</tspan> Freeze  <tspan fill="#34d399" font-weight="700">[R]</tspan> Resume  <tspan fill="#fb7185" font-weight="700">[K]</tspan> Kill  <tspan fill="#fbbf24" font-weight="700">[B]</tspan> +10GB  <tspan fill="#e879f9" font-weight="700">[G]</tspan> Mode  <tspan fill="#00e5ff" font-weight="700">[T]</tspan> Theme  <tspan fill="#38bdf8" font-weight="700">[X]</tspan> Privacy  <tspan fill="#34d399" font-weight="700">[S]</tspan> Share  <tspan fill="#e2e8f0" font-weight="700">[Q]</tspan> Quit
+  </text>
+</svg>

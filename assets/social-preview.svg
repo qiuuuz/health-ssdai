@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="HEALTH-SSDAI Social Preview Card">
+  <defs>
+    <linearGradient id="cardBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#14132b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00e5ff"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#e879f9"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#cardBg)"/>
+  <rect x="24" y="24" width="1232" height="592" rx="22" fill="none" stroke="url(#accent)" stroke-width="2" stroke-opacity="0.45"/>
+
+  <!-- Glow accents -->
+  <circle cx="1060" cy="140" r="180" fill="#00e5ff" fill-opacity="0.07"/>
+  <circle cx="220" cy="540" r="200" fill="#e879f9" fill-opacity="0.06"/>
+
+  <!-- Brand Header -->
+  <text x="80" y="135" fill="#00e5ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="24" font-weight="700">🛡 OPEN-SOURCE RUST SINGLE-BINARY</text>
+  <text x="80" y="232" fill="#f8fafc" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="84" font-weight="800">ssdai <tspan fill="#94a3b8" font-size="42" font-weight="600">· HEALTH-SSDAI</tspan></text>
+  <text x="80" y="294" fill="#cbd5e1" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="30" font-weight="500">Stop runaway AI coding agents &amp; local LLM swap thrashing</text>
+  <text x="80" y="336" fill="#cbd5e1" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="30" font-weight="500">from silently burning your NVMe SSD lifespan (TBW).</text>
+
+  <!-- Feature Pills -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="700">
+    <rect x="80" y="378" width="185" height="44" rx="10" fill="#0f293a" stroke="#38bdf8"/>
+    <text x="172" y="406" text-anchor="middle" fill="#38bdf8">❄ Auto-Freeze</text>
+
+    <rect x="282" y="378" width="215" height="44" rx="10" fill="#2a1534" stroke="#e879f9"/>
+    <text x="389" y="406" text-anchor="middle" fill="#e879f9">⚠ Swap Thrash</text>
+
+    <rect x="514" y="378" width="235" height="44" rx="10" fill="#0c2a21" stroke="#34d399"/>
+    <text x="631" y="406" text-anchor="middle" fill="#34d399">Zero-Admin SMART</text>
+
+    <rect x="766" y="378" width="250" height="44" rx="10" fill="#1e293b" stroke="#00e5ff"/>
+    <text x="891" y="406" text-anchor="middle" fill="#00e5ff">Win · macOS · Linux</text>
+  </g>
+
+  <!-- Mini Terminal Card -->
+  <rect x="80" y="454" width="1120" height="118" rx="14" fill="#0b0e17" stroke="#334155" stroke-width="1.5"/>
+  <text x="112" y="494" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18">PID 22910   python (agent_loop.py +5)   <tspan fill="#e879f9" font-weight="700">[AI]</tspan>   <tspan fill="#fb7185" font-weight="700">10.02 / 10.0 GB</tspan>   <tspan fill="#38bdf8" font-weight="700">❄ FROZEN (0 MB/s)</tspan></text>
+  <text x="112" y="538" fill="#34d399" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="700">$ ssdai top --demo    <tspan fill="#64748b" font-weight="400"># Try safely in 5 seconds · &lt;10 MB RAM · Zero kernel drivers</tspan></text>
+</svg>

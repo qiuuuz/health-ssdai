@@ -1,0 +1,27 @@
+name: Bug Report
+description: Report a bug or false-positive freeze in ssdai
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Windows 10/11
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux
+    validations:
+      required: true
+  - type: textarea
+    id: describe
+    attributes:
+      label: What happened?
+      description: Describe the issue, command run, and expected vs actual behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output of `ssdai check --json` (optional)
+      render: json
