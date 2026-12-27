@@ -203,8 +203,8 @@ fn probe_windows_nvme_zero_admin() -> Option<SmartHealth> {
     };
 
     let drive_model = if dev_ok != 0 && dev_ret >= 24 {
-        let product_off = u32::from_le_bytes([dev_buf[16], dev_buf[17], dev_buf[18], dev_buf[19]])
-            as usize;
+        let product_off =
+            u32::from_le_bytes([dev_buf[16], dev_buf[17], dev_buf[18], dev_buf[19]]) as usize;
         extract_c_string(&dev_buf, product_off)
     } else {
         None
@@ -362,7 +362,11 @@ fn probe_linux_sysfs() -> SmartHealth {
 
 #[cfg(target_os = "linux")]
 fn probe_linux_block_written_bytes() -> Option<u64> {
-    let candidates = ["/sys/block/nvme0n1/stat", "/sys/block/sda/stat", "/sys/block/vda/stat"];
+    let candidates = [
+        "/sys/block/nvme0n1/stat",
+        "/sys/block/sda/stat",
+        "/sys/block/vda/stat",
+    ];
     for path in candidates {
         if let Ok(raw) = std::fs::read_to_string(path) {
             let fields: Vec<&str> = raw.split_whitespace().collect();

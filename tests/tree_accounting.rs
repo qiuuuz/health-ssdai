@@ -34,14 +34,44 @@ fn boundary_shells_split_independent_ai_trees_and_subtract_startup_baseline() {
 
     // Tick 0: powershell hosts both ollama and python train.py, with pre-existing writes.
     let tick0 = vec![
-        sample(100, Some(4), 10, "powershell.exe", "powershell.exe", 50_000, 30_000_000),
-        sample(200, Some(100), 20, "ollama.exe", "ollama serve", 5_000_000_000, 4_000_000_000),
-        sample(300, Some(100), 30, "python.exe", "python train.py", 2_000_000_000, 1_500_000_000),
+        sample(
+            100,
+            Some(4),
+            10,
+            "powershell.exe",
+            "powershell.exe",
+            50_000,
+            30_000_000,
+        ),
+        sample(
+            200,
+            Some(100),
+            20,
+            "ollama.exe",
+            "ollama serve",
+            5_000_000_000,
+            4_000_000_000,
+        ),
+        sample(
+            300,
+            Some(100),
+            30,
+            "python.exe",
+            "python train.py",
+            2_000_000_000,
+            1_500_000_000,
+        ),
     ];
     let trees0 = tracker.ingest_samples(&tick0, 1.0, &cfg, &frozen);
 
-    let ollama = trees0.iter().find(|t| t.root_pid == 200).expect("ollama is its own root");
-    let py = trees0.iter().find(|t| t.root_pid == 300).expect("python is its own root");
+    let ollama = trees0
+        .iter()
+        .find(|t| t.root_pid == 200)
+        .expect("ollama is its own root");
+    let py = trees0
+        .iter()
+        .find(|t| t.root_pid == 300)
+        .expect("python is its own root");
     assert_eq!(ollama.tag, ProcessTag::Ai);
     assert_eq!(py.tag, ProcessTag::Ai);
     // Startup baseline subtracted: session writes start at 0!
@@ -69,8 +99,24 @@ fn exited_short_lived_child_writes_are_retained_on_parent_tree() {
 
     // Tick 1: Agent spawns a short-lived worker child (PID 501) that writes 500 MB.
     let tick1 = vec![
-        sample(500, Some(100), 1000, "claude.exe", "claude --agent", 1_000_000, 200_000_000),
-        sample(501, Some(500), 1005, "python.exe", "python worker.py", 500_000_000, 150_000_000),
+        sample(
+            500,
+            Some(100),
+            1000,
+            "claude.exe",
+            "claude --agent",
+            1_000_000,
+            200_000_000,
+        ),
+        sample(
+            501,
+            Some(500),
+            1005,
+            "python.exe",
+            "python worker.py",
+            500_000_000,
+            150_000_000,
+        ),
     ];
     let trees1 = tracker.ingest_samples(&tick1, 1.0, &cfg, &frozen);
     let agent1 = trees1.iter().find(|t| t.root_pid == 500).unwrap();
@@ -100,7 +146,15 @@ fn swap_detector_catches_steady_state_thrashing_and_attributes_compute_ai_not_id
 
     let procs = vec![
         sample(10, Some(4), 1, "cursor.exe", "cursor", 0, 5_000_000_000),
-        sample(20, Some(10), 2, "ollama.exe", "ollama serve", 0, 8_000_000_000),
+        sample(
+            20,
+            Some(10),
+            2,
+            "ollama.exe",
+            "ollama serve",
+            0,
+            8_000_000_000,
+        ),
     ];
     let trees = tracker.ingest_samples(&procs, 1.0, &cfg, &frozen);
 
@@ -139,7 +193,9 @@ fn swap_detector_catches_steady_state_thrashing_and_attributes_compute_ai_not_id
 
     assert_eq!(metrics.severity, SwapSeverity::Thrashing);
     assert!(metrics.swap_out_mb_per_min >= 1100.0);
-    let culprit = metrics.top_ai_culprit.expect("should attribute top compute AI");
+    let culprit = metrics
+        .top_ai_culprit
+        .expect("should attribute top compute AI");
     assert_eq!(culprit.0, 20);
     assert_eq!(culprit.1, "ollama.exe");
 }

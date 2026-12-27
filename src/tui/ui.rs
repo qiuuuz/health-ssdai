@@ -209,16 +209,16 @@ fn draw_gauges(f: &mut Frame, app: &TuiApp, area: Rect) {
             Block::default()
                 .title(Span::styled(
                     swap_title,
-                    Style::default()
-                        .fg(swap_color)
-                        .add_modifier(Modifier::BOLD),
+                    Style::default().fg(swap_color).add_modifier(Modifier::BOLD),
                 ))
                 .borders(Borders::ALL)
-                .border_style(Style::default().fg(if swap.severity == SwapSeverity::Thrashing {
-                    p.danger
-                } else {
-                    p.border_muted
-                }))
+                .border_style(
+                    Style::default().fg(if swap.severity == SwapSeverity::Thrashing {
+                        p.danger
+                    } else {
+                        p.border_muted
+                    }),
+                )
                 .style(Style::default().bg(p.surface)),
         )
         .data(&app.swap_history_mb_m)
@@ -302,9 +302,7 @@ fn draw_table(f: &mut Frame, app: &mut TuiApp, area: Rect) {
                 Cell::from(label),
                 Cell::from(Span::styled(
                     format!(" {} ", t.tag.label()),
-                    Style::default()
-                        .fg(tag_color)
-                        .add_modifier(Modifier::BOLD),
+                    Style::default().fg(tag_color).add_modifier(Modifier::BOLD),
                 )),
                 Cell::from(format_bytes(t.rss_bytes)),
                 Cell::from(Span::styled(

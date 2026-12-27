@@ -215,14 +215,14 @@ fn run_status(cfg: AppConfig) -> i32 {
 
     println!("\nTop Active Process Trees:");
     println!(
-        "  {:<7} {:<24} {:<5} {:<11} {:<12} {}",
-        "PID", "PROCESS", "TAG", "RAM", "WRITE/s", "STATUS"
+        "  {:<7} {:<24} {:<5} {:<11} {:<12} STATUS",
+        "PID", "PROCESS", "TAG", "RAM", "WRITE/s"
     );
     for t in snap.trees.iter().take(10) {
         println!(
             "  {:<7} {:<24} {:<5} {:<11} {:<12} {}",
             t.root_pid,
-            &t.name.chars().take(24).collect::<String>(),
+            t.name.chars().take(24).collect::<String>(),
             t.tag.label(),
             format_bytes(t.rss_bytes),
             format!("{}/s", format_bytes(t.write_bps)),

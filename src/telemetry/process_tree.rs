@@ -49,7 +49,10 @@ impl TreeTracker {
     }
 
     pub fn bump_budget(&mut self, root_pid: u32, add_bytes: u64, default_budget: u64) {
-        let entry = self.custom_budgets.entry(root_pid).or_insert(default_budget);
+        let entry = self
+            .custom_budgets
+            .entry(root_pid)
+            .or_insert(default_budget);
         *entry = entry.saturating_add(add_bytes);
     }
 

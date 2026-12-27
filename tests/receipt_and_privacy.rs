@@ -1,6 +1,4 @@
-use ssdai::model::{
-    GuardMode, SmartHealth, SmartSource, SwapMetrics, TreeStatus, WearReceipt,
-};
+use ssdai::model::{GuardMode, SmartHealth, SmartSource, SwapMetrics, TreeStatus, WearReceipt};
 use ssdai::tui::app::redact_sensitive_command;
 use ssdai::tui::demo::DemoSimulator;
 use ssdai::tui::receipt::{
@@ -10,7 +8,8 @@ use ssdai::tui::TuiBackend;
 
 #[test]
 fn streamer_privacy_redacts_windows_macos_linux_paths_and_api_keys() {
-    let win = r"python C:\Users\lenov\secret-repo\agent.py --api-key sk-proj123456 --token=ghp_abc999";
+    let win =
+        r"python C:\Users\lenov\secret-repo\agent.py --api-key sk-proj123456 --token=ghp_abc999";
     let redacted_win = redact_sensitive_command(win);
     assert!(!redacted_win.contains("lenov"));
     assert!(!redacted_win.contains("sk-proj123456"));
@@ -72,10 +71,15 @@ fn demo_simulator_progresses_to_auto_freeze_with_zero_disk_writes() {
 
     for _ in 0..20 {
         let (snap, actions) = sim.next_snapshot(GuardMode::ArmedAi);
-        if actions
-            .iter()
-            .any(|a| matches!(a, ssdai::model::BreakerAction::Frozen { root_pid: 22910, .. }))
-        {
+        if actions.iter().any(|a| {
+            matches!(
+                a,
+                ssdai::model::BreakerAction::Frozen {
+                    root_pid: 22910,
+                    ..
+                }
+            )
+        }) {
             saw_freeze_action = true;
         }
         if snap

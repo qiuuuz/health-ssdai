@@ -110,7 +110,11 @@ fn safety_guard_blocks_system_self_and_ancestor_pids() {
 fn windows_ipc_pipe_guard_prevents_false_freeze_when_physical_disk_idle() {
     let hundred_mb_s = 100 * 1024 * 1024;
     // Pure JSON stdio streaming: 100 MB/s reported by process, 0 B/s on physical NVMe!
-    assert!(!passes_physical_io_corroboration(hundred_mb_s, Some(0), true));
+    assert!(!passes_physical_io_corroboration(
+        hundred_mb_s,
+        Some(0),
+        true
+    ));
     // Real disk write: 80 MB/s physical NVMe matches 100 MB/s process write.
     assert!(passes_physical_io_corroboration(
         hundred_mb_s,
@@ -118,16 +122,18 @@ fn windows_ipc_pipe_guard_prevents_false_freeze_when_physical_disk_idle() {
         true
     ));
     // Non-Windows or unavailable physical counter falls back to allowing breaker.
-    assert!(passes_physical_io_corroboration(hundred_mb_s, Some(0), false));
+    assert!(passes_physical_io_corroboration(
+        hundred_mb_s,
+        Some(0),
+        false
+    ));
     assert!(passes_physical_io_corroboration(hundred_mb_s, None, true));
 }
 
 #[test]
 fn armed_ai_freezes_only_ai_and_pid_reuse_is_rejected_on_resume() {
-    let ledger_path = std::env::temp_dir().join(format!(
-        "ssdai-test-ledger-{}.json",
-        std::process::id()
-    ));
+    let ledger_path =
+        std::env::temp_dir().join(format!("ssdai-test-ledger-{}.json", std::process::id()));
     let _ = std::fs::remove_file(&ledger_path);
 
     let cfg = AppConfig::default();

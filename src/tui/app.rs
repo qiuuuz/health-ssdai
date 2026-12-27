@@ -170,7 +170,8 @@ impl TuiApp {
                     name,
                     reason,
                 } => {
-                    self.status_banner = format!("▲ WARNING: {} (PID {}) {}", name, root_pid, reason);
+                    self.status_banner =
+                        format!("▲ WARNING: {} (PID {}) {}", name, root_pid, reason);
                 }
                 BreakerAction::Resumed { root_pid, name } => {
                     self.status_banner = format!("▶ RESUMED: {} (PID {})", name, root_pid);

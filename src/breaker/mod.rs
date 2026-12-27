@@ -238,10 +238,9 @@ impl CircuitBreaker {
                 if !self.frozen_root_pids().contains(&culprit_pid) {
                     if let Some(tree) = snap.trees.iter_mut().find(|t| t.root_pid == culprit_pid) {
                         if !tree.is_ide_or_shell {
-                            if let Ok(act) = self.freeze_tree_internal(
-                                tree,
-                                "sustained RAM->Swap thrashing (>60s)",
-                            ) {
+                            if let Ok(act) = self
+                                .freeze_tree_internal(tree, "sustained RAM->Swap thrashing (>60s)")
+                            {
                                 tree.status = TreeStatus::Frozen;
                                 actions.push(act);
                             }

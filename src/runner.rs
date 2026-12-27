@@ -7,9 +7,7 @@ use std::time::{Duration, Instant};
 use ssdai::breaker::CircuitBreaker;
 use ssdai::cli::ExceedPolicy;
 use ssdai::config::{normalize_exe_stem, AppConfig};
-use ssdai::model::{
-    format_bytes, GuardMode, LogicalTree, ProcessTag, SwapSeverity, WearReceipt,
-};
+use ssdai::model::{format_bytes, GuardMode, LogicalTree, ProcessTag, SwapSeverity, WearReceipt};
 use ssdai::telemetry::LiveTelemetryCollector;
 use ssdai::tui::receipt::{render_wear_receipt_ansi, render_wear_receipt_markdown};
 
@@ -129,8 +127,8 @@ pub fn run_wrapped_command(
         let mut matched_trees: Vec<LogicalTree> = Vec::new();
 
         for t in &snap.trees {
-            let is_target = t.root_pid == child_pid
-                || t.member_pids.iter().any(|(pid, _)| *pid == child_pid);
+            let is_target =
+                t.root_pid == child_pid || t.member_pids.iter().any(|(pid, _)| *pid == child_pid);
             if is_target {
                 tick_child_written = tick_child_written.saturating_add(t.session_written_bytes);
                 tick_write_bps = tick_write_bps.saturating_add(t.write_bps);
@@ -180,12 +178,7 @@ pub fn run_wrapped_command(
                 ExceedPolicy::Kill => {
                     was_frozen_or_stopped = true;
                     prevented_bytes_est = peak_write_bps.max(10 * 1024 * 1024).saturating_mul(3600);
-                    terminate_wrapped_workload(
-                        &mut child,
-                        child_pid,
-                        &matched_trees,
-                        &mut breaker,
-                    );
+                    terminate_wrapped_workload(&mut child, child_pid, &matched_trees, &mut breaker);
                     exit_code = 78;
                     break;
                 }

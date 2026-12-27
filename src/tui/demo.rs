@@ -32,8 +32,9 @@ impl DemoSimulator {
                 root_pid: 22910,
                 root_start_time: 1001,
                 name: "python.exe".to_string(),
-                display_command: "python C:\\Users\\dev\\ai-agents\\agent_loop.py --api-key sk-demo9921"
-                    .to_string(),
+                display_command:
+                    "python C:\\Users\\dev\\ai-agents\\agent_loop.py --api-key sk-demo9921"
+                        .to_string(),
                 member_pids: vec![(22910, 1001), (22914, 1002), (22919, 1003)],
                 child_count: 5,
                 tag: ProcessTag::Ai,
@@ -65,13 +66,14 @@ impl DemoSimulator {
                 root_pid: 19402,
                 root_start_time: 950,
                 name: "claude".to_string(),
-                display_command: "claude --autonomous-refactor /Users/alex/workspace/app".to_string(),
+                display_command: "claude --autonomous-refactor /Users/alex/workspace/app"
+                    .to_string(),
                 member_pids: vec![(19402, 950)],
                 child_count: 3,
                 tag: ProcessTag::Ai,
                 is_ide_or_shell: false,
                 write_bps: 22 * MIB,
-                session_written_bytes: 1 * GIB + 450 * MIB,
+                session_written_bytes: GIB + 450 * MIB,
                 budget_bytes: 10 * GIB,
                 rss_bytes: 850 * MIB,
                 status: TreeStatus::Safe,

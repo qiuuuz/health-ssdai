@@ -228,12 +228,27 @@ impl SmartHealth {
         }
 
         match score {
-            92..=200 => ("A+", "Optimal AI SSD Endurance — Healthy NAND & Low Swap Churn"),
-            82..=91 => ("A", "Strong AI Readiness — Minor Wear, Safe Operating Envelope"),
-            70..=81 => ("B", "Moderate Pressure — Watch Local LLM RAM/Swap Allocation"),
+            92..=200 => (
+                "A+",
+                "Optimal AI SSD Endurance — Healthy NAND & Low Swap Churn",
+            ),
+            82..=91 => (
+                "A",
+                "Strong AI Readiness — Minor Wear, Safe Operating Envelope",
+            ),
+            70..=81 => (
+                "B",
+                "Moderate Pressure — Watch Local LLM RAM/Swap Allocation",
+            ),
             55..=69 => ("C", "Elevated SSD Wear Risk — Active Swap or Aging NAND"),
-            40..=54 => ("D", "High Wear Warning — Reduce Model Quantization or Enable Guard"),
-            _ => ("F", "Critical SSD Burn Risk — Severe Thrashing or Exhausted TBW"),
+            40..=54 => (
+                "D",
+                "High Wear Warning — Reduce Model Quantization or Enable Guard",
+            ),
+            _ => (
+                "F",
+                "Critical SSD Burn Risk — Severe Thrashing or Exhausted TBW",
+            ),
         }
     }
 }
@@ -306,7 +321,8 @@ pub struct WearReceipt {
 
 impl WearReceipt {
     pub fn total_attributed_bytes(&self) -> u64 {
-        self.child_written_bytes.saturating_add(self.companion_written_bytes)
+        self.child_written_bytes
+            .saturating_add(self.companion_written_bytes)
     }
 
     /// Extrapolates annualized Terabytes Written (TBW/year, decimal TB = 1e12 bytes) safely.

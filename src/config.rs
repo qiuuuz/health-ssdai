@@ -148,8 +148,25 @@ pub const IDE_OR_SHELL_NAMES: &[&str] = &[
 ];
 
 pub const DEV_TOOL_NAMES: &[&str] = &[
-    "cargo", "rustc", "rust-analyzer", "node", "bun", "deno", "python", "python3", "uv",
-    "docker", "git", "gcc", "clang", "go", "java", "gradle", "dotnet", "npm", "pnpm",
+    "cargo",
+    "rustc",
+    "rust-analyzer",
+    "node",
+    "bun",
+    "deno",
+    "python",
+    "python3",
+    "uv",
+    "docker",
+    "git",
+    "gcc",
+    "clang",
+    "go",
+    "java",
+    "gradle",
+    "dotnet",
+    "npm",
+    "pnpm",
 ];
 
 pub const SYSTEM_PROCESS_NAMES: &[&str] = &[
@@ -223,7 +240,10 @@ impl AppConfig {
             return PathBuf::from(xdg).join("ssdai");
         }
         if let Ok(home) = std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")) {
-            return PathBuf::from(home).join(".local").join("share").join("ssdai");
+            return PathBuf::from(home)
+                .join(".local")
+                .join("share")
+                .join("ssdai");
         }
         std::env::temp_dir().join("ssdai-data")
     }
@@ -248,9 +268,7 @@ impl AppConfig {
             return (ProcessTag::System, is_ide_shell);
         }
 
-        if BUILTIN_AI_SIGNATURES
-            .iter()
-            .any(|sig| stem.contains(sig))
+        if BUILTIN_AI_SIGNATURES.iter().any(|sig| stem.contains(sig))
             || self
                 .extra_ai_signatures
                 .iter()

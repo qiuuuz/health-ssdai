@@ -136,7 +136,10 @@ fn handle_key(app: &mut TuiApp, backend: &mut dyn TuiBackend, code: KeyCode) {
                 _ => {}
             },
             ActiveModal::ShareReceipt { .. } => {
-                if matches!(code, KeyCode::Esc | KeyCode::Char('q') | KeyCode::Char('s') | KeyCode::Char('S')) {
+                if matches!(
+                    code,
+                    KeyCode::Esc | KeyCode::Char('q') | KeyCode::Char('s') | KeyCode::Char('S')
+                ) {
                     app.modal = None;
                 }
             }
@@ -159,8 +162,7 @@ fn handle_key(app: &mut TuiApp, backend: &mut dyn TuiBackend, code: KeyCode) {
         KeyCode::Char('x') | KeyCode::Char('X') => {
             app.privacy_mode = !app.privacy_mode;
             app.status_banner = if app.privacy_mode {
-                "Privacy/Streamer Mode ON — usernames, home paths & API keys redacted."
-                    .to_string()
+                "Privacy/Streamer Mode ON — usernames, home paths & API keys redacted.".to_string()
             } else {
                 "Privacy/Streamer Mode OFF.".to_string()
             };
