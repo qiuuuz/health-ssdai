@@ -24,10 +24,7 @@ jobs:
             archive: tar.gz
           - os: macos-latest
             target: aarch64-apple-darwin
-            ext: ""
-            archive: tar.gz
-          - os: macos-latest
-            target: x86_64-apple-darwin
+            extra_target: x86_64-apple-darwin
             ext: ""
             archive: tar.gz
 
@@ -36,11 +33,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
+          targets: ${{ matrix.target }}${{ matrix.extra_target && format(',{0}', matrix.extra_target) || '' }}
       - uses: Swatinem/rust-cache@v2
 
       - name: Build stripped release binary
         run: cargo build --release --target ${{ matrix.target }}
+
+      - name: Build extra target (macOS Intel)
+        if: matrix.extra_target != ''
+        run: cargo build --release --target ${{ matrix.extra_target }}
 
       - name: Package archive (Unix)
         if: matrix.archive == 'tar.gz'
@@ -49,6 +50,11 @@ jobs:
           mkdir -p dist
           cp target/${{ matrix.target }}/release/ssdai dist/
           tar -czf ssdai-${{ matrix.target }}.tar.gz -C dist ssdai
+          if [ -n "${{ matrix.extra_target }}" ]; then
+            rm -rf dist && mkdir -p dist
+            cp target/${{ matrix.extra_target }}/release/ssdai dist/
+            tar -czf ssdai-${{ matrix.extra_target }}.tar.gz -C dist ssdai
+          fi
 
       - name: Package archive (Windows)
         if: matrix.archive == 'zip'
@@ -59,7 +65,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ssdai-${{ matrix.target }}
-          path: ssdai-${{ matrix.target }}.*
+          path: ssdai-*.tar.gz
+        if: matrix.archive == 'tar.gz'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ssdai-${{ matrix.target }}
+          path: ssdai-${{ matrix.target }}.zip
+        if: matrix.archive == 'zip'
 
   publish:
     needs: build
